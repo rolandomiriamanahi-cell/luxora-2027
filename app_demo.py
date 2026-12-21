@@ -258,7 +258,7 @@ def recarga():
     with get_db() as db:
         cuenta = db.execute("SELECT * FROM config_pago WHERE id = 1").fetchone()
     return render_template("recarga_demo.html", cuenta=cuenta, usuario=u)
-  @app.route("/checkin", methods=["GET", "POST"])
+@app.route("/checkin", methods=["GET", "POST"])
 def checkin():
     u = usuario_actual()
     if not u:
@@ -308,7 +308,7 @@ def retiro_demo():
     <body><div class="card"><h2>💸 Solicitar Retiro</h2><p>Saldo disponible: <b>${int(u['saldo']):,}</b></p><p style="color:#fbbf24">{msg}</p>
     <form method="post"><input name="monto" type="number" placeholder="Monto a retirar (mín. 2000)" required><input name="alias" placeholder="Tu Alias o CBU/CVU" required>
     <button type="submit">Confirmar retiro</button></form><a href="/principal">← Volver al inicio</a></div></body></html>"""
-  @app.route("/bono", methods=["GET", "POST"])
+@app.route("/bono", methods=["GET", "POST"])
 def bono():
     u = usuario_actual()
     if not u:
@@ -363,7 +363,7 @@ def panel():
     a{{color:#d9c5ff;display:block;margin-top:16px}}</style></head>
     <body><div class="card"><h2>👤 Mi Perfil</h2><p>ID Usuario: <b>#{u['id']}</b></p><p>Celular: <b>{u['celular']}</b></p>
     <p>Saldo: <b>${int(u['saldo']):,}</b></p><p>Invitados registrados: <b>{refs}</b></p><a href="/principal">← Volver al inicio</a></div></body></html>"""
-  @app.route("/recuperar", methods=["GET", "POST"])
+@app.route("/recuperar", methods=["GET", "POST"])
 def recuperar():
     mensaje = ""
     if request.method == "POST":

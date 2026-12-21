@@ -217,7 +217,7 @@ def api_adquirir():
         db.execute("INSERT INTO compras_joyas (usuario_id, joya, precio, diario, dias, creado_ts, ultimo_pago_ts) VALUES (?, ?, ?, ?, ?, ?, ?)", (u["id"], item["nombre"], item["precio"], item["diario"], item["dias"], ahora, ahora))
         db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Compra de joya', ?, 'Aprobado', ?)", (u["id"], -item["precio"], item["nombre"]))
     return jsonify({"mensaje": f"¡{item['nombre']} adquirida con éxito!"})
-  @app.route("/api/coleccion")
+@app.route("/api/coleccion")
 def api_coleccion():
     u = usuario_actual()
     if not u:

@@ -181,7 +181,7 @@ def registro():
     <form method="post"><input name="nombre" placeholder="Tu nombre"><input name="celular" placeholder="Número de celular" required>
     <input name="clave" type="password" placeholder="Creá una contraseña" required><input name="ref" val
     <button type="submit">Registrarme</button></form><p><a href="/acceso">Ya tengo cuenta</a></p></div></body></html>"""
-  @app.route("/salir", methods=["POST", "GET"])
+@app.route("/salir", methods=["POST", "GET"])
 def salir():
     session.clear()
     return redirect(url_for("acceso"))

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LUXORA — Colección Virtual</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#160f23; color:#fff; margin:0; text-align:center; padding-bottom:30px; }
+  .header { display:flex; align-items:center; justify-content:space-between; background:linear-gradient(135deg,#281b3e,#1f1333); border-bottom:1px solid #8956dc; padding:12px 16px; }
+  .logo { display:flex; align-items:center; gap:8px; font-weight:bold; font-size:20px; letter-spacing:1px; color:#f5d77f; }
+  .saldo-box { background:#140d21; border:1px solid #69518b; border-radius:12px; padding:6px 12px; font-size:14px; }
+  .acciones { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; max-width:440px; margin:14px auto; padding:0 12px; }
+  .btn-ac { background:#281b3e; border:1px solid #69518b; color:#fff; border-radius:12px; padding:10px 4px; text-decoration:none; font-size:12px; font-weight:bold; display:block; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:440px; margin:12px auto; padding:0 12px; }
+  .card { background:#241838; border:1px solid #582491; border-radius:14px; padding:12px; text-align:left; }
+  .card h4 { margin:0 0 6px; color:#f5d77f; font-size:16px; }
+  .card p { margin:3px 0; font-size:12px; color:#ddd; }
+  .btn-ver { width:100%; margin-top:8px; padding:9px; border:0; border-radius:10px; background:#895cff; color:#fff; font-weight:bold; cursor:pointer; }
+  .btn-off { width:100%; margin-top:8px; padding:9px; border:0; border-radius:10px; background:#443856; color:#aaa; }
+  .panel-sec { max-width:416px; margin:14px auto; background:#241838; border:1px solid #582491; border-radius:14px; padding:12px; text-align:left; }
+  dialog { background:#241838; color:#fff; border:1px solid #8956dc; border-radius:16px; max-width:340px; width:90%; padding:18px; }
+  dialog::backdrop { background:rgba(0,0,0,.75); }
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="logo">💎 LUXORA</div>
+  <div class="saldo-box">Saldo: <b id="saldo-txt">${{ saldo }}</b></div>
+</div>
+<div class="acciones">
+  <a class="btn-ac" href="/recarga">💳 Recargar</a>
+  <a class="btn-ac" href="/retiro-demo">💸 Retirar</a>
+  <a class="btn-ac" href="/checkin">📅 Check-in</a>
+  <a class="btn-ac" href="/bono">🎁 Bono</a>
+  <a class="btn-ac" href="/historial">📋 Historial</a>
+  <a class="btn-ac" href="/panel">👤 Perfil</a>
+  <a class="btn-ac" href="https://wa.me" target="_blank">💬 Soporte</a>
+  <a class="btn-ac" href="/salir">🚪 Salir</a>
+</div>
+<h3 style="color:#f5d77f;margin:14px 0 6px;">Catálogo de Joyas LUXORA</h3>
+<div class="grid" id="catalogo"></div>
+
+<div class="panel-sec">
+  <h4 style="margin:0 0 8px;color:#f5d77f;">💎 Mis Joyas Activas</h4>
+  <div id="mis-joyas"><small style="color:#bbb;">Cargando...</small></div>
+</div>
+
+<dialog id="modal-joya">
+  <h3 id="m-titulo" style="color:#f5d77f;margin-top:0;"></h3>
+  <p id="m-info" style="font-size:14px;line-height:1.5;"></p>
+  <button id="m-comprar" class="btn-ver" style="margin:12px 0;">Adquirir joya</button>
+  <button onclick="document.getElementById('modal-joya').close()" class="btn-off">Cerrar</button>
+</dialog>
+
+<script>
+const JOYAS = [
+  {nombre:"Amatista",precio:10000,diario:3800,dias:5,total:19000,ok:true},
+  {nombre:"Rubí",precio:20000,diario:6000,dias:5,total:30000,ok:true},
+  {nombre:"Esmeralda",precio:30000,diario:4300,dias:10,total:43000,ok:true},
+  {nombre:"Zafiro",precio:50000,diario:6500,dias:10,total:65000,ok:true},
+  {nombre:"Topacio",precio:80000,diario:10000,dias:10,total:100000,ok:true},
+  {nombre:"Aguamarina",precio:120000,diario:11000,dias:15,total:165000,ok:true},
+  {nombre:"Granate",precio:150000,diario:14000,dias:15,total:210000,ok:true},
+  {nombre:"Ópalo",precio:180000,diario:12500,dias:20,total:250000,ok:true},
+  {nombre:"Turmalina",precio:220000,diario:15000,dias:20,total:300000,ok:true},
+  {nombre:"Tanzanita",precio:250000,diario:12000,dias:30,total:360000,ok:true},
+  {nombre:"Diamante blanco",precio:300000,diario:15000,dias:30,total:450000,ok:true},
+  {nombre:"Diamante rosa",precio:350000,diario:14000,dias:40,total:560000,ok:true},
+  {nombre:"Diamante azul",precio:400000,diario:16000,dias:50,total:800000,ok:true},
+  {nombre:"Diamante negro",precio:500000,diario:18000,dias:50,total:900000,ok:true},
+  {nombre:"Diamante dorado",precio:600000,diario:23000,dias:70,total:1610000,ok:false}
+];
+const grid = document.getElementById("catalogo");
+JOYAS.forEach(j => {
+  const c = document.createElement("div");
+  c.className = "card";
+  c.innerHTML = `<h4>${j.nombre}</h4><p>Valor: <b>$${j.precio.toLocaleString("es-AR")}</b></p><p>Diario: <b>$${j.diario.toLocaleString("es-AR")}</b> (${j.dias} días)</p><p>Total: <b>$${j.total.toLocaleString("es-AR")}</b></p><button class="${j.ok?'btn-ver':'btn-off'}">${j.ok?'Ver producto':'Próximamente'}</button>`;
+  if (j.ok) c.querySelector("button").onclick = () => abrirModal(j);
+  grid.appendChild(c);
+});
+
+function abrirModal(j) {
+  document.getElementById("m-titulo").textContent = j.nombre;
+  document.getElementById("m-info").innerHTML = `Valor: <b>$${j.precio.toLocaleString("es-AR")}</b><br>Ganancia diaria: <b>$${j.diario.toLocaleString("es-AR")}</b><br>Duración: <b>${j.dias} días</b><br>Retorno total: <b>$${j.total.toLocaleString("es-AR")}</b>`;
+  document.getElementById("m-comprar").onclick = async () => {
+    const r = await fetch("/api/adquirir", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({nombre:j.nombre})});
+    const d = await r.json();
+    alert(d.mensaje || d.error);
+    if (r.ok) { document.getElementById("modal-joya").close(); cargarColeccion(); }
+  };
+  document.getElementById("modal-joya").showModal();
+}
+
+async function cargarColeccion() {
+  const r = await fetch("/api/coleccion");
+  if (!r.ok) return;
+  const d = await r.json();
+  document.getElementById("saldo-txt").textContent = "$" + d.saldo;
+  const box = document.getElementById("mis-joyas");
+  if (!d.detalle || !d.detalle.length) { box.innerHTML = "<small style='color:#bbb'>Todavía no adquiriste joyas.</small>"; return; }
+  box.innerHTML = d.detalle.map(x => `<div style="border-bottom:1px solid #3c265e;padding:6px 0;font-size:13px"><b>${x.nombre}</b> · Día ${x.dias_pasados}/${x.dias_totales} · Cobrado: <b>$${x.cobrado.toLocaleString("es-AR")}</b></div>`).join("");
+}
+cargarColeccion();
+</script>
+</body>
+</html>

@@ -123,7 +123,7 @@ def usuario_actual():
     with get_db() as db:
         acreditar_ganancias_pendientes(db, uid)
         return db.execute("SELECT * FROM usuarios WHERE id = ?", (uid,)).fetchone()
-      @app.route("/")
+@app.route("/")
 def inicio():
     if "uid" in session:
         return redirect(url_for("principal"))

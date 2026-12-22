@@ -95,3 +95,52 @@
     .btn-buy:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-close { background: rgba(255, 255, 255, 0.12); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 12px; padding: 12px; font-weight: 700; font-size: 14px; cursor: pointer; }
     
+.col-item { background: rgba(14, 4, 26, 0.75); border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 12px; padding: 10px; margin-bottom: 10px; text-align: left; font-size: 12px; }
+    .bar-bg { background: rgba(255,255,255,0.12); height: 8px; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { background: linear-gradient(90deg, #c084fc, #fde047); height: 100%; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header class="header-box">
+    <div class="diamond-hero">💎</div>
+    <h1 class="brand-title">LUXORA 2027</h1>
+    <p class="brand-sub">Colección Virtual de Alta Joyería</p>
+  </header>
+
+  <section class="balance-panel">
+    <div class="balance-item">
+      <div class="balance-label">Saldo Disponible</div>
+      <div class="balance-value" id="saldoDisplay">${{ saldo|default("0") }}</div>
+    </div>
+    <div class="balance-item">
+      <div class="balance-label">Usuario ID</div>
+      <div class="balance-value">#{{ uid|default("1") }}</div>
+    </div>
+  </section>
+
+  <nav class="actions-grid">
+    <a href="/recarga" class="action-card"><span class="action-icon">💳</span><span>Recargar</span></a>
+    <a href="/retiro-demo" class="action-card"><span class="action-icon">🏦</span><span>Retirar</span></a>
+    <a href="/checkin" class="action-card"><span class="action-icon">✨</span><span>Check-in Diario</span></a>
+    <button type="button" class="action-card" onclick="abrirColeccion()"><span class="action-icon">👑</span><span>Mi Colección</span></button>
+  </nav>
+
+  <section class="social-grid">
+    <a href="https://whatsapp.com{{ ('Sumate a LUXORA 2027 con mi enlace: ' ~ request.url_root ~ 'registro?ref=' ~ uid)|urlencode }}" target="_blank" class="social-card btn-wa"><span>📲</span><span>Invitar WhatsApp</span></a>
+    <a href="https://t.me" target="_blank" class="social-card btn-tg"><span>✈️</span><span>Soporte Telegram</span></a>
+  </section>
+
+  <section class="catalog-section">
+    <h2 class="section-title">✦ CATÁLOGO DE JOYAS VIRTUALES ✦</h2>
+    <div class="gems-grid" id="gemsGrid"></div>
+  </section>
+</div>
+
+<div class="modal-overlay" id="productModal">
+  <div class="modal-box">
+    <div class="modal-gem-big" id="modalGemSvg"></div>
+    <h3 class="modal-title" id="modalName">Joya</h3>
+    <div class="modal-specs">
+      <div class="spec-row"><span class="spec-label">Valor virtual:</span><span class="spec-val spec-gold" id="modalPrice">$0</span></div>
+      

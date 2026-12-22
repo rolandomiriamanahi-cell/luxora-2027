@@ -199,6 +199,29 @@ def registro():
   </script>
 </body>
 </html>"""
+      </form>
+      <p style="text-align:center;margin-top:15px;"><a href="/acceso" style="color:#d4af37;text-decoration:none;">Volver a iniciar sesión</a></p>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('button[aria-label*="contraseña"]').forEach(btn => {
+      btn.addEventListener('click', function()
+      </form>
+      <p style="text-align:center;margin-top:15px;"><a href="/acceso" style="color:#d4af37;text-decoration:none;">Volver a iniciar sesión</a></p>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('button[aria-label*="contraseña"]').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const input = this.parentElement.querySelector('input');
+        if (input) {
+          input.type = input.type === 'password' ? 'text' : 'password';
+        }
+      });
+    });
+  </script>
+</body>
+</html>"""
 @app.route("/salir", methods=["POST", "GET"])
 def salir():
     session.clear()

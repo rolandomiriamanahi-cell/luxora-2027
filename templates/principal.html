@@ -1,272 +1,77 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LUXORA 2027</title>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <style>
-    :root {
-      --bg-deep: #0e041a; --bg-mid: #1c0836; --card-bg: rgba(34, 12, 64, 0.85);
-      --lila-glow: #c084fc; --lila-bright: #e879f9; --gold-main: #d4af37;
-      --gold-light: #fde047; --text-main: #f8fafc; --text-muted: #cbd5e1;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background: radial-gradient(circle at top, #2a0c52 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
-      color: var(--text-main); min-height: 100vh; padding: 16px 14px 40px;
-    }
-    .container { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
-    .header-box {
-      background: linear-gradient(145deg, rgba(45, 15, 84, 0.92), rgba(22, 6, 44, 0.95));
-      border: 1px solid rgba(212, 175, 55, 0.55); border-radius: 20px;
-      padding: 18px 16px; text-align: center; box-shadow: 0 0 24px rgba(192, 132, 252, 0.22);
-    }
-    .diamond-hero { font-size: 40px; display: inline-block; filter: drop-shadow(0 0 14px #e879f9) drop-shadow(0 0 24px #fde047); }
-    .brand-title {
-      font-family: 'Cinzel', serif; font-size: 26px; letter-spacing: 3px;
-      background: linear-gradient(90deg, #fde047, #d4af37, #f3e8ff);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-top: 6px;
-    }
-    .brand-sub { font-size: 12px; color: var(--lila-glow); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
-    .balance-panel {
-      background: linear-gradient(135deg, rgba(39, 13, 74, 0.95), rgba(24, 7, 48, 0.95));
-      border: 1.5px solid var(--gold-main); border-radius: 20px; padding: 16px;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
-    }
-    .balance-item { background: rgba(14, 4, 26, 0.65); border: 1px solid rgba(192, 132, 252, 0.3); border-radius: 14px; padding: 12px; text-align: center; }
-    .balance-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; }
-    .balance-value { font-size: 20px; font-weight: 700; color: var(--gold-light); margin-top: 4px; }
-    .actions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .action-card {
-      background: var(--card-bg); border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 16px;
-      padding: 18px 12px; text-decoration: none; color: var(--text-main); cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 15px;
-    }
-    .action-icon { font-size: 28px; line-height: 1; }
-    .social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .social-card {
-      border-radius: 16px; padding: 14px 12px; text-decoration: none; color: #ffffff;
-      display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 13px; border: 1px solid rgba(255, 255, 255, 0.25);
-    }
-     .btn-wa { background: linear-gradient(135deg, #16a34a, #15803d); border-color: #4ade80; }
-    .btn-tg { background: linear-gradient(135deg, #0284c7, #0369a1); border-color: #38bdf8; }
-    .section-title { font-family: 'Cinzel', serif; font-size: 18px; color: var(--gold-light); text-align: center; margin-bottom: 14px; letter-spacing: 1.5px; }
-    .gems-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-    .gem-card {
-      background: linear-gradient(160deg, rgba(46, 16, 86, 0.9), rgba(20, 6, 40, 0.95));
-      border: 1.5px solid rgba(192, 132, 252, 0.55); border-radius: 18px; padding: 14px 10px;
-      text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-      box-shadow: 0 0 18px rgba(192, 132, 252, 0.18);
-    }
-    .gem-3d-wrap { width: 82px; height: 82px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6)); }
-    .gem-name { font-family: 'Cinzel', serif; font-size: 14px; font-weight: 700; color: #ffffff; margin-bottom: 4px; }
-    .gem-price { font-size: 15px; font-weight: 700; color: var(--gold-light); }
-    .gem-meta { font-size: 11px; color: var(--lila-glow); margin: 4px 0 10px; line-height: 1.4; }
-    .btn-ver {
-      width: 100%; padding: 10px 8px; border-radius: 12px; border: 1px solid var(--gold-main);
-      background: linear-gradient(90deg, #6b21a8, #9333ea); color: #ffffff; font-weight: 700; font-size: 12px; cursor: pointer;
-    }
-    .modal-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(8, 2, 16, 0.88);
-      backdrop-filter: blur(6px); z-index: 999; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-overlay.active { display: flex; }
-    .modal-box {
-      background: linear-gradient(160deg, #270b4b, #120424); border: 2px solid var(--gold-main); border-radius: 22px;
-      width: 100%; max-width: 410px; padding: 20px 18px; box-shadow: 0 0 35px rgba(232, 121, 249, 0.4); text-align: center; max-height: 88vh; overflow-y: auto;
-    }
-    .modal-gem-big { width: 105px; height: 105px; margin: 0 auto 10px; }
-    .modal-title { font-family: 'Cinzel', serif; font-size: 22px; color: var(--gold-light); margin-bottom: 12px; }
-    .modal-specs {
-      background: rgba(14, 4, 26, 0.7); border: 1px solid rgba(192, 132, 252, 0.35); border-radius: 14px;
-      padding: 12px; text-align: left; display: flex; flex-direction: column; gap: 8px; font-size: 13px; margin-bottom: 14px;
-    }
-    .spec-row { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 6px; }
-    .spec-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .spec-label { color: var(--text-muted); }
-    .spec-val { font-weight: 700; color: #ffffff; }
-    .spec-gold { color: var(--gold-light); }
-    .spec-lila { color: var(--lila-bright); }
-    .modal-msg { font-size: 13px; font-weight: 700; margin-bottom: 10px; min-height: 18px; }
-    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn-buy { background: linear-gradient(135deg, #d4af37, #eab308); color: #140526; border: none; border-radius: 12px; padding: 12px; font-weight: 800; font-size: 14px; cursor: pointer; }
-    .btn-buy:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-close { background: rgba(255, 255, 255, 0.12); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 12px; padding: 12px; font-weight: 700; font-size: 14px; cursor: pointer; }
-    
-.col-item { background: rgba(14, 4, 26, 0.75); border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 12px; padding: 10px; margin-bottom: 10px; text-align: left; font-size: 12px; }
-    .bar-bg { background: rgba(255,255,255,0.12); height: 8px; border-radius: 99px; overflow: hidden; margin-top: 6px; }
-    .bar-fill { background: linear-gradient(90deg, #c084fc, #fde047); height: 100%; }
-  </style>
-</head>
-<body>
-<div class="container">
-  <header class="header-box">
-    <div class="diamond-hero">💎</div>
-    <h1 class="brand-title">LUXORA 2027</h1>
-    <p class="brand-sub">Colección Virtual de Alta Joyería</p>
-  </header>
-
-  <section class="balance-panel">
-    <div class="balance-item">
-      <div class="balance-label">Saldo Disponible</div>
-      <div class="balance-value" id="saldoDisplay">${{ saldo|default("0") }}</div>
-    </div>
-    <div class="balance-item">
-      <div class="balance-label">Usuario ID</div>
-      <div class="balance-value">#{{ uid|default("1") }}</div>
-    </div>
-  </section>
-
-  <nav class="actions-grid">
-    <a href="/recarga" class="action-card"><span class="action-icon">💳</span><span>Recargar</span></a>
-    <a href="/retiro-demo" class="action-card"><span class="action-icon">🏦</span><span>Retirar</span></a>
-    <a href="/checkin" class="action-card"><span class="action-icon">✨</span><span>Check-in Diario</span></a>
-    <button type="button" class="action-card" onclick="abrirColeccion()"><span class="action-icon">👑</span><span>Mi Colección</span></button>
-  </nav>
-
-  <section class="social-grid">
-    <a href="https://whatsapp.com{{ ('Sumate a LUXORA 2027 con mi enlace: ' ~ request.url_root ~ 'registro?ref=' ~ uid)|urlencode }}" target="_blank" class="social-card btn-wa"><span>📲</span><span>Invitar WhatsApp</span></a>
-    <a href="https://t.me" target="_blank" class="social-card btn-tg"><span>✈️</span><span>Soporte Telegram</span></a>
-  </section>
-
-  <section class="catalog-section">
-    <h2 class="section-title">✦ CATÁLOGO DE JOYAS VIRTUALES ✦</h2>
-    <div class="gems-grid" id="gemsGrid"></div>
-  </section>
-</div>
-
-<div class="modal-overlay" id="productModal">
-  <div class="modal-box">
-    <div class="modal-gem-big" id="modalGemSvg"></div>
-    <h3 class="modal-title" id="modalName">Joya</h3>
-    <div class="modal-specs">
-      <div class="spec-row"><span class="spec-label">Valor virtual:</span><span class="spec-val spec-gold" id="modalPrice">$0</span></div>
-      
-<div class="spec-row"><span class="spec-label">Pago diario:</span><span class="spec-val" id="modalDaily">$0</span></div>
-      <div class="spec-row"><span class="spec-label">Duración del ciclo:</span><span class="spec-val" id="modalCycle">0 días</span></div>
-      <div class="spec-row"><span class="spec-label">Integrantes activos req.:</span><span class="spec-val spec-lila" id="modalActive">0</span></div>
-      <div class="spec-row"><span class="spec-label">Retorno total:</span><span class="spec-val spec-gold" id="modalTotal">$0</span></div>
-      <div class="spec-row"><span class="spec-label">Cantidad máx. activa:</span><span class="spec-val spec-lila" id="modalMax">1</span></div>
-    </div>
-    <div class="modal-msg" id="modalMsg"></div>
-    <div class="modal-actions">
-      <button type="button" class="btn-buy" id="btnAdquirir" onclick="confirmarCompra()">Adquirir</button>
-      <button type="button" class="btn-close" onclick="cerrarModal()">Cerrar</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-overlay" id="coleccionModal">
-  <div class="modal-box">
-    <h3 class="modal-title">👑 Mi Colección</h3>
-    <div id="coleccionLista">Cargando...</div>
-    <button type="button" class="btn-close" style="width:100%;margin-top:8px" onclick="document.getElementById('coleccionModal').classList.remove('active')">Cerrar</button>
-  </div>
-</div>
-
-<script>
-  const joyasCatalogo = [
-    { nombre: "Amatista", precio: 10000, ciclo: 5, activos: 0, diaria: 3800, max: 1, ok: true, c1: "#f5d0fe", c2: "#a855f7", c3: "#4c1d95" },
-    { nombre: "Rubí", precio: 20000, ciclo: 5, activos: 2, diaria: 6000, max: 1, ok: true, c1: "#fecdd3", c2: "#e11d48", c3: "#881337" },
-    { nombre: "Esmeralda", precio: 30000, ciclo: 10, activos: 4, diaria: 4300, max: 1, ok: true, c1: "#a7f3d0", c2: "#10b981", c3: "#064e3b" },
-    { nombre: "Zafiro", precio: 50000, ciclo: 10, activos: 6, diaria: 6500, max: 2, ok: true, c1: "#bfdbfe", c2: "#2563eb", c3: "#1e3a8a" },
-    { nombre: "Topacio", precio: 80000, ciclo: 10, activos: 8, diaria: 10000, max: 2, ok: true, c1: "#fef08a", c2: "#f59e0b", c3: "#78350f" },
-    { nombre: "Aguamarina", precio: 120000, ciclo: 15, activos: 10, diaria: 11000, max: 3, ok: true, c1: "#cffafe", c2: "#06b6d4", c3: "#164e63" },
-    { nombre: "Granate", precio: 150000, ciclo: 15, activos: 12, diaria: 14000, max: 3, ok: true, c1: "#fecaca", c2: "#b91c1c", c3: "#450a0a" },
-    { nombre: "Ópalo", precio: 180000, ciclo: 20, activos: 15, diaria: 12500, max: 3, ok: true, c1: "#f3e8ff", c2: "#94a3b8", c3: "#334155" },
-    { nombre: "Turmalina", precio: 220000, ciclo: 20, activos: 15, diaria: 15000, max: 3, ok: true, c1: "#fbcfe8", c2: "#db2777", c3: "#831843" },
-    { nombre: "Tanzanita", precio: 250000, ciclo: 30, activos: 15, diaria: 12000, max: 3, ok: true, c1: "#ddd6fe", c2: "#4f46e5", c3: "#312e81" },
-    { nombre: "Diamante blanco", precio: 300000, ciclo: 30, activos: 15, diaria: 15000, max: 1, ok: true, c1: "#ffffff", c2: "#cbd5e1", c3: "#475569" },
-    { nombre: "Diamante rosa", precio: 350000, ciclo: 40, activos: 20, diaria: 14000, max: 1, ok: true, c1: "#fce7f3", c2: "#f43f5e", c3: "#9f1239" },
-    { nombre: "Diamante azul", precio: 400000, ciclo: 50, activos: 20, diaria: 16000, max: 1, ok: true, c1: "#e0f2fe", c2: "#0284c7", c3: "#075985" },
-    { nombre: "Diamante negro", precio: 500000, ciclo: 50, activos: 25, diaria: 18000, max: 1, ok: true, c1: "#cbd5e1", c2: "#334155", c3: "#020617" },
-    { nombre: "Diamante dorado", precio: 600000, ciclo: 70, activos: 30, diaria: 23000, max: 1, ok: false, c1: "#fef9c3", c2: "#eab308", c3: "#713f12" }
-  ];
-  <!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>LUXORA 2027</title><style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#382257,#160f23 65%);color:#fff;font-family:Arial,sans-serif;text-align:center}header{padding:22px 15px;color:#f3d27a}h1{letter-spacing:6px;margin:6px 0}.saldo{background:linear-gradient(135deg,#503477,#281c3a);margin:15px;padding:22px;border-radius:18px;border:1px solid #f3d27a}button{background:#7650aa;color:#fff;border:0;border-radius:10px;padding:12px;font-size:15px;cursor:pointer}#catalogo-demo article{min-width:0;border:1px solid #8c6bb8;background:linear-gradient(150deg,#39264f,#21182f)!important;border-radius:16px;padding:14px;text-align:center;overflow-wrap:anywhere}.lux-gem{height:100px;display:grid;place-items:center;margin:0 auto 8px;filter:drop-shadow(0 0 9px var(--gem))}.lux-gem svg{max-width:100%;height:auto}.btn-ver{width:100%;margin-top:8px;background:linear-gradient(135deg,#f0c75e,#c9972c);color:#1b1026;font-weight:700;padding:10px;border-radius:10px}.datos27{font-size:12.5px;line-height:1.45;margin:6px 0;color:#efe5ff}.datos27 b{color:#f3d27a}</style></head><body>
-<header><div style="font-size:52px">💎</div><h1>LUXORA 2027</h1><p style="color:#d9c5ff;margin:0">Un universo de joyas y recompensas virtuales</p></header>
-<section class="saldo"><p style="margin:0;color:#d9c5ff">Mi saldo virtual</p><h2 id="saldoVirtual" style="font-size:30px;color:#f3d27a;margin:8px 0">${{ saldo or 0 }}</h2><small style="color:#bfa8df">Usuario ID: #{{ uid }}</small><br><br><a href="/salir" style="display:inline-block;padding:8px 18px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:13px">Cerrar sesión</a></section>
-<section style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 15px;margin-bottom:14px">
-<a href="/recarga" style="background:#453078;color:#fff;padding:16px 8px;border-radius:14px;border:1px solid #8c6bb8;text-decoration:none;font-weight:700">💳 Recargar</a>
-<a href="/retiro-demo" style="background:#453078;color:#fff;padding:16px 8px;border-radius:14px;border:1px solid #8c6bb8;text-decoration:none;font-weight:700">💸 Retirar</a>
-<a href="/checkin" style="background:#5a3d9c;color:#fff;padding:16px 8px;border-radius:14px;border:1px solid #8c6bb8;text-decoration:none;font-weight:700">📅 Check-in</a>
-<button type="button" onclick="abrirColeccion27()" style="background:#5a3d9c;color:#f3d27a;padding:16px 8px;border-radius:14px;border:1px solid #f3d27a;font-weight:700">💎 Mi colección</button>
-<a href="/historial" style="background:#3a2763;color:#fff;padding:14px 8px;border-radius:14px;border:1px solid #74559a;text-decoration:none">📋 Historial</a>
-<a href="/bono" style="background:#3a2763;color:#fff;padding:14px 8px;border-radius:14px;border:1px solid #74559a;text-decoration:none">🎁 Canjear bono</a>
+<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LUXORA 2027</title><style>*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#382257,#160f23 65%);color:#fff;font-family:Arial,sans-serif;text-align:center}header{padding:20px 15px;color:#f3d27a}h1{letter-spacing:5px;margin:4px 0}.saldo{background:linear-gradient(135deg,#503477,#281c3a);margin:12px 15px;padding:18px;border-radius:18px;border:1px solid #f3d27a}button{background:#7650aa;color:#fff;border:0;border-radius:10px;padding:12px;font-size:15px;cursor:pointer}#catalogo-demo article{min-width:0;border:1px solid #8c6bb8;background:linear-gradient(150deg,#39264f,#21182f)!important;border-radius:16px;padding:12px;text-align:center;overflow-wrap:anywhere}.lux-gem{height:88px;display:grid;place-items:center;margin:0 auto 6px;filter:drop-shadow(0 0 9px var(--gem))}.btn-ver{width:100%;margin-top:8px;background:linear-gradient(135deg,#f0c75e,#c9972c);color:#1b1026;font-weight:700;padding:10px;border-radius:10px}.datos27{font-size:12px;line-height:1.45;margin:5px 0;color:#efe5ff}.datos27 b{color:#f3d27a}</style></head><body>
+<header><div style="font-size:48px">💎</div><h1>LUXORA 2027</h1><p style="color:#d9c5ff;margin:0;font-size:13px">COLECCIÓN VIRTUAL DE ALTA JOYERÍA</p></header>
+<section class="saldo"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><small style="color:#d9c5ff">SALDO DISPONIBLE</small><h2 id="saldoVirtual" style="font-size:26px;color:#f3d27a;margin:4px 0">${{ saldo or 0 }}</h2></div><div><small style="color:#d9c5ff">USUARIO ID</small><h2 style="font-size:26px;color:#fff;margin:4px 0">#{{ uid }}</h2></div></div><a href="/salir" style="display:inline-block;margin-top:8px;padding:7px 16px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;text-decoration:none;font-size:12px">Cerrar sesión</a></section>
+<section style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 15px;margin-bottom:12px">
+<a href="/recarga" style="background:#3a256b;color:#fff;padding:16px 8px;border-radius:14px;border:1px solid #8c6bb8;text-decoration:none;font-weight:700">💳 Recargar</a>
+<a href="/retiro-demo" style="background:#3a256b;color:#fff;padding:16px 8px;border-radius:14px;border:1px solid #8c6bb8;text-decoration:none;font-weight:700">💸 Retirar</a>
+<a href="/checkin" style="background:#4a3087;color:#fff;padding:16px 8px;border-radius:14px;border:1px solid #8c6bb8;text-decoration:none;font-weight:700">✨ Check-in Diario</a>
+<button type="button" onclick="abrirColeccion27()" style="background:#4a3087;color:#f3d27a;padding:16px 8px;border-radius:14px;border:1px solid #f3d27a;font-weight:700">👑 Mi Colección</button>
+<a href="/historial" style="background:#2f1d57;color:#fff;padding:13px 8px;border-radius:14px;border:1px solid #74559a;text-decoration:none;font-size:14px">📋 Historial</a>
+<a href="/bono" style="background:#2f1d57;color:#fff;padding:13px 8px;border-radius:14px;border:1px solid #74559a;text-decoration:none;font-size:14px">🎁 Canjear bono</a>
 </section>
-<section style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 15px;margin-bottom:18px">
-<button type="button" onclick="invitarWA()" style="background:#1f9d55;color:#fff;padding:13px 8px;border-radius:12px;font-weight:700">📲 Invitar WhatsApp</button>
-<a href="https://t.me" target="_blank" style="background:#2481cc;color:#fff;padding:13px 8px;border-radius:12px;text-decoration:none;font-weight:700;display:flex;align-items:center;justify-content:center">✈️ Soporte Telegram</a>
+<section style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 15px;margin-bottom:16px">
+<button type="button" onclick="invitarWA()" style="background:#16a34a;color:#fff;padding:13px 8px;border-radius:12px;font-weight:700">📲 Invitar WhatsApp</button>
+<a href="https://t.me" target="_blank" style="background:#38bdf8;color:#0f172a;padding:13px 8px;border-radius:12px;text-decoration:none;font-weight:700;display:flex;align-items:center;justify-content:center">✈️ Soporte Telegram</a>
 </section>
-<section id="catalogo-demo" style="padding:0 15px 30px"><h2 style="color:#f3d27a;letter-spacing:1px">✦ CATÁLOGO DE JOYAS VIRTUALES ✦</h2><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
-<article><div class="lux-gem" style="--gem:#a65cf5"><svg viewBox="0 0 100 94" width="90" height="84"><polygon points="20,16 80,16 96,39 50,88 4,39" fill="#a65cf5" stroke="#fff" stroke-width="2"/><polygon points="25,40 50,16 75,40 50,65" fill="#fff" opacity=".28"/></svg></div><strong>🟣 Amatista</strong><div class="datos27">Pago diario: <b>$3.800</b><br>Ciclo: 5 días
-  <article><div class="lux-gem" style="--gem:#68d9e4"><svg viewBox="0 0 100 94" width="90" height="84"><polygon points="50,5 88,25 94,55 72,85 28,85 6,55 12,25" fill="#68d9e4" stroke="#fff" stroke-width="2"/><polygon points="25,40 50,12 75,40 50,62" fill="#fff" opacity=".28"/></svg></div><strong>🩵 Aguamarina</strong><div class="datos27">Pago diario: <b>$11.000</b><br>Ciclo: 15 días · Total: <b>$165.000</b><br>Activos: 10 · Máx: 3</div><p style="margin:6px 0">Precio: <b>$120.000</b></p><button type="button" class="btn-ver" onclick="abrirJoya('Aguamarina')">Ver producto</button></article>
-<article><div class="lux-gem" style="--gem:#a82c50"><svg viewBox="0 0 100 94" width="90" height="84"><polygon points="20,16 80,16 96,39 50,88 4,39" fill="#a82c50" stroke="#fff" stroke-width="2"/><polygon points="25,40 50,16 75,40 50,65" fill="#fff" opacity=".28"/></svg></div><strong>🔴 Granate</strong><div class="datos27">Pago diario: <b>$14.000</b><br>Ciclo: 15 días · Total: <b>$210.000</b><br>Activos: 12 · Máx: 3</div><p style="margin:6px 0">Precio: <b>$150.000</b></p><button type="button" class="btn-ver" onclick="abrirJoya('Granate')">Ver producto</button></article>
-<article><div class="lux-gem" style="--gem:#e4d8f5"><svg viewBox="0 0 100 94" width="90" height="84"><polygon points="25,8 75,8 92,25 92,65 75,82 25,82 8,65 8,25" fill="#e4d8f5" stroke="#fff" stroke-width="2"/><polygon points="25,40 50,12 75,40 50,62" fill="#fff" opacity=".28"/></svg></div><strong>⚪ Ópalo</strong><div class="datos27">Pago diario: <b>$12.500</b><br>Ciclo: 20 días · Total: <b>$250.000</b><br>Activos: 15 · Máx: 3</div><p style="margin:6px 0">Precio: <b>$180.000</b></p><button type="button" class="btn-ver" onclick="abrirJoya('Ópalo')">Ver producto</button></article>
-<article><div class="lux-gem" style="--gem:#dc5f9c"><svg viewBox="0 0 100 94" width="90" height="84"><polygon points="50,5 88,25 94,55 72,85 28,85 6,55 12,25" fill="#dc5f9c" stroke="#fff" stroke-width="2"/><polygon points="25,40 50,12 75,40 50,62" fill="#fff" opacity=".28"/></svg></div><strong>🟢 Turmalina</strong><div class="datos27">Pago diario: <b>$15.000</b><br>Ciclo: 20 días · Total: <b>$300.000</b><br>Activos: 15 · Máx: 3</div><p style="margin:6px 0">Precio: <b>$220.000</b></p><button type="button" class="btn-ver" onclick="abrirJoya('Turmalina')">Ver producto</button></article>
-<article><div class="lux-gem" style="--gem:#7863ef"><svg viewBox="0 0 100 94" width="90" height="84"><polygon points="20,16 80,16 96,39 50,88 4,39" fill="#7863ef" stroke="#fff" stroke-width="2"/><polygon points="25,40 50,16 75,40 50,65" fill="#fff" opacity=".28"/></svg></div><strong>🟣 Tanzanita</strong><div class="datos27">Pago diario: <b>$12.000</b><br>Ciclo: 30 días · Total: <b>$360.000</b><br>Activos: 15 · Máx: 3</div><p style="margin:6px 0">Precio: <b>$250.000</b></p><button type="button" class="btn-ver" onclick="abrirJoya('Tanzanita')">Ver producto</button></article>
-<article><div class="lux-gem" style="--gem:#dcefff"><svg viewBox="0 0 100 94" width="90" height="84"><polygon points="25,8 75,8 92,25 92,65 75,82 25,82 8,65 8,25" fill="#dcefff" stroke="#fff" stroke-width="2"/><polygon points="25,40 50,12 75,40 50,62" fill="#fff" opacity=".28"/></svg></div><strong>💎 Diamante blanco</strong><div class="datos27">Pago diario: <b>$15.000</b><br>Ciclo: 30 días · Total: <b>$450.000</b><br>Activos: 16 · Máx: Sin límite</div><p style="margin:6px 0">Precio: <b>$300.000</b></p><button type="button" class="btn-ver" onclick="abrirJoya('Diamante blanco')">Ver producto</button></article>
-<article><div class="lux-gem" style="--gem:#f3a4ce"><svg viewBox="0 0 100 94" width="90" height="84"><polygon points="50,5 88,25 94,55 72,85 28,85 6,55 12,25" fill="#f3a4ce" stroke="#fff" stroke-width="2"/><polygon points="25,40 50,12 75,40 50,62" fill="#fff" opacity=".28"/></svg></div><strong>🩷 Diamante rosa</strong><div class="datos27">Pago diario: <b>$14.000</b><br>Ciclo: 40 días · Total: <b>$560.000</b><br>Activos: 20 · Máx: Sin límite</div><p style="margin:6px 0">Precio: <b>$350.000</b></p><button
+<section id="catalogo-demo" style="padding:0 15px 30px"><h2 style="color:#f3d27a;font-size:17px">✦ CATÁLOGO DE JOYAS VIRTUALES ✦</h2><div id="gridJoyas" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"></div></section>
 <dialog id="modalJoya" style="background:#26183b;color:#fff;border:1px solid #f3d27a;border-radius:18px;padding:20px;max-width:360px;width:92%;text-align:center">
   <h3 id="mNombre" style="color:#f3d27a;margin:0 0 10px;font-size:22px"></h3>
   <div id="mDetalle" style="font-size:14px;line-height:1.6;color:#efe5ff;margin-bottom:16px"></div>
-  <button type="button" id="btnAdquirir" onclick="confirmarCompra()" style="width:100%;background:linear-gradient(135deg,#f0c75e,#c9972c);color:#1b1026;font-weight:700;padding:13px;border-radius:12px;margin-bottom:10px">Adquirir joya virtual</button>
+  <button type="button" onclick="confirmarCompra()" style="width:100%;background:linear-gradient(135deg,#f0c75e,#c9972c);color:#1b1026;font-weight:700;padding:13px;border-radius:12px;margin-bottom:10px">Adquirir joya virtual</button>
   <button type="button" onclick="document.getElementById('modalJoya').close()" style="width:100%;background:rgba(255,255,255,.15);color:#fff;padding:11px;border-radius:12px">Volver</button>
 </dialog>
 
 <dialog id="modalCol" style="background:#1c122b;color:#fff;border:1px solid #f3d27a;border-radius:18px;padding:18px;max-width:420px;width:94%;text-align:left">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-    <h3 style="color:#f3d27a;margin:0">💎 Mi colección</h3>
+    <h3 style="color:#f3d27a;margin:0">👑 Mi Colección</h3>
     <button type="button" onclick="document.getElementById('modalCol').close()" style="background:rgba(255,255,255,.15);padding:6px 12px;border-radius:8px">✕</button>
   </div>
   <div id="listaCol" style="max-height:65vh;overflow-y:auto"></div>
 </dialog>
 
 <script>
-const CAT = {
-  "Amatista": {p:10000, d:3800, dias:5, tot:19000, act:0, max:"1"},
-  "Rubí": {p:20000, d:6000, dias:5, tot:30000, act:2, max:"1"},
-  "Esmeralda": {p:30000, d:4300, dias:10, tot:43000, act:4, max:"1"},
-  "Zafiro": {p:50000, d:6500, dias:10, tot:65000, act:6, max:"2"},
-  "Topacio": {p:80000, d:10000, dias:10, tot:100000, act:8, max:"2"},
-  "Aguamarina": {p:120000, d:11000, dias:15, tot:165000, act:10, max:"3"},
-  "Granate": {p:150000, d:14000, dias:15, tot:210000, act:12, max:"3"},
-  "Ópalo": {p:180000, d:12500, dias:20, tot:250000, act:15, max:"3"},
-  "Turmalina": {p:220000, d:15000, dias:20, tot:300000, act:15, max:"3"},
-  "Tanzanita": {p:250000, d:12000, dias:30, tot:360000, act:15, max:"3"},
-  "Diamante blanco": {p:300000, d:15000, dias:30, tot:450000, act:16, max:"Sin límite"},
-  "Diamante rosa": {p:350000, d:14000, dias:40, tot:560000, act:20, max:"Sin límite"},
-  "Diamante azul": {p:400000, d:16000, dias:50, tot:800000, act:20, max:"Sin límite"},
-  "Diamante negro": {p:500000, d:18000, dias:50, tot:900000, act:30, max:"Sin límite"},
-  "Diamante dorado": {p:600000, d:23000, dias:70, tot:1610000, act:40, max:"Sin límite"}
-};
-let joyaSel = "";
-  function abrirJoya(nombre) {
-  const j = CAT[nombre];
+const CAT = [
+  {n:"Amatista",ico:"🟣",c:"#a65cf5",p:10000,d:3800,dias:5,tot:19000,act:0,max:"1"},
+  {n:"Rubí",ico:"🔴",c:"#e52d52",p:20000,d:6000,dias:5,tot:30000,act:2,max:"1"},
+  {n:"Esmeralda",ico:"🟢",c:"#16ba79",p:30000,d:4300,dias:10,tot:43000,act:4,max:"1"},
+  {n:"Zafiro",ico:"🔵",c:"#357be8",p:50000,d:6500,dias:10,tot:65000,act:6,max:"2"},
+  {n:"Topacio",ico:"🟠",c:"#e6b747",p:80000,d:10000,dias:10,tot:100000,act:8,max:"2"},
+  {n:"Aguamarina",ico:"🩵",c:"#68d9e4",p:120000,d:11000,dias:15,tot:165000,act:10,max:"3"},
+  {n:"Granate",ico:"🔴",c:"#a82c50",p:150000,d:14000,dias:15,tot:210000,act:12,max:"3"},
+  {n:"Ópalo",ico:"⚪",c:"#e4d8f5",p:180000,d:12500,dias:20,tot:250000,act:15,max:"3"},
+  {n:"Turmalina",ico:"🟢",c:"#dc5f9c",p:220000,d:15000,dias:20,tot:300000,act:15,max:"3"},
+  {n:"Tanzanita",ico:"🟣",c:"#7863ef",p:250000,d:12000,dias:30,tot:360000,act:15,max:"3"},
+  {n:"Diamante blanco",ico:"💎",c:"#dcefff",p:300000,d:15000,dias:30,tot:450000,act:16,max:"Sin límite"},
+  {n:"Diamante rosa",ico:"🩷",c:"#f3a4ce",p:350000,d:14000,dias:40,tot:560000,act:20,max:"Sin límite"},
+  {n:"Diamante azul",ico:"💠",c:"#53b4ff",p:400000,d:16000,dias:50,tot:800000,act:20,max:"Sin límite"},
+  {n:"Diamante negro",ico:"🖤",c:"#555a66",p:500000,d:18000,dias:50,tot:900000,act:30,max:"Sin límite"},
+  {n:"Diamante dorado",ico:"💛",c:"#f7c948",p:600000,d:23000,dias:70,tot:1610000,act:40,max:"Sin límite"}
+];
+ let joyaSel = "";
+document.getElementById('gridJoyas').innerHTML = CAT.map(j => `
+  <article>
+    <div class="lux-gem" style="--gem:${j.c}"><svg viewBox="0 0 100 94" width="84" height="78"><polygon points="20,16 80,16 96,39 50,88 4,39" fill="${j.c}" stroke="#fff" stroke-width="2"/><polygon points="25,40 50,16 75,40 50,65" fill="#fff" opacity=".28"/></svg></div>
+    <strong>${j.ico} ${j.n}</strong>
+    <div class="datos27">Pago diario: <b>$${j.d.toLocaleString('es-AR')}</b><br>Ciclo: ${j.dias}d · Total: <b>$${j.tot.toLocaleString('es-AR')}</b><br>Activos: ${j.act} · Máx: ${j.max}</div>
+    <p style="margin:6px 0">Precio: <b>$${j.p.toLocaleString('es-AR')}</b></p>
+    <button type="button" class="btn-ver" onclick="abrirJoya('${j.n}')">Ver producto</button>
+  </article>`).join('');
+
+function abrirJoya(nombre) {
+  const j = CAT.find(x => x.n === nombre);
   if (!j) return;
   joyaSel = nombre;
-  document.getElementById('mNombre').innerText = nombre;
-  document.getElementById('mDetalle').innerHTML =
-    `Precio virtual: <b>$${j.p.toLocaleString('es-AR')}</b><br>` +
-    `Pago diario: <b>$${j.d.toLocaleString('es-AR')}</b><br>` +
-    `Duración del ciclo: <b>${j.dias} días</b><br>` +
-    `Total del ciclo: <b>$${j.tot.toLocaleString('es-AR')}</b><br>` +
-    `Miembros activos requeridos: <b>${j.act}</b><br>` +
-    `Compra máxima: <b>${j.max}</b>`;
+  document.getElementById('mNombre').innerText = j.ico + ' ' + j.n;
+  document.getElementById('mDetalle').innerHTML = `Precio virtual: <b>$${j.p.toLocaleString('es-AR')}</b><br>Pago diario: <b>$${j.d.toLocaleString('es-AR')}</b><br>Duración: <b>${j.dias} días</b><br>Total del ciclo: <b>$${j.tot.toLocaleString('es-AR')}</b><br>Activos requeridos: <b>${j.act}</b><br>Compra máxima: <b>${j.max}</b>`;
   document.getElementById('modalJoya').showModal();
 }
-async function confirmarCompra() {
-  const r = await fetch('/api/adquirir', {
-    method: 'POST',
-    headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({joya: joyaSel})
-  });
+  async function confirmarCompra() {
+  const r = await fetch('/api/adquirir', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({joya:joyaSel})});
   const d = await r.json();
   if (!r.ok) { alert(d.error || 'No se pudo adquirir'); return; }
   document.getElementById('saldoVirtual').innerText = '$' + d.saldo;
   document.getElementById('modalJoya').close();
-  alert('¡Joya agregada a Mi colección!');
+  alert('¡Joya agregada a Mi Colección!');
 }
 async function abrirColeccion27() {
   const r = await fetch('/api/coleccion');
@@ -276,21 +81,17 @@ async function abrirColeccion27() {
     cont.innerHTML = '<p style="text-align:center;color:#bfa8df">Todavía no tenés joyas en tu colección.</p>';
   } else {
     cont.innerHTML = d.joyas.map((nombre, idx) => {
-      const j = CAT[nombre] || {p:0, d:0, dias:5, tot:0};
+      const j = CAT.find(x => x.n === nombre) || {p:0,d:0,dias:5,tot:0};
       const f = new Date((d.fechas && d.fechas[idx]) || Date.now());
       const pasados = Math.min(j.dias, Math.max(0, Math.floor((Date.now() - f.getTime()) / 86400000)));
       const rest = Math.max(0, j.dias - pasados);
       const pct = Math.min(100, Math.round((pasados / j.dias) * 100));
-      const acum = pasados * j.d;
-      return `<div style="background:#2b1c42;border:1px solid #8c6bb8;border-radius:14px;padding:14px;margin-bottom:12px"><strong style="color:#f3d27a;font-size:16px">${nombre}</strong> <small style="color:#bfa8df">· Valor $${j.p.toLocaleString('es-AR')}</small><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0;font-size:13px"><div>Pago diario: <b>$${j.d.toLocaleString('es-AR')}</b></div><div>Total ciclo: <b style="color:#f3d27a">$${j.tot.toLocaleString('es-AR')}</b></div><div>Acumulado: <b>$${acum.toLocaleString('es-AR')}</b></div><div>Restante: <b>${rest} días</b></div></div><div style="font-size:12px;margin-bottom:4px">Progreso del ciclo: <b>${pct}%</b> (${pasados} de ${j.dias} días)</div><div style="background:#160f23;height:8px;border-radius:6px;overflow:hidden"><div style="background:#a65cf5;width:${pct}%;height:100%"></div></div></div>`;
+      return `<div style="background:#2b1c42;border:1px solid #8c6bb8;border-radius:14px;padding:12px;margin-bottom:10px"><strong style="color:#f3d27a">${nombre}</strong> · $${j.p.toLocaleString('es-AR')}<div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:8px 0;font-size:12.5px"><div>Pago diario: <b>$${j.d.toLocaleString('es-AR')}</b></div><div>Total ciclo: <b style="color:#f3d27a">$${j.tot.toLocaleString('es-AR')}</b></div><div>Acumulado: <b>$${(pasados*j.d).toLocaleString('es-AR')}</b></div><div>Restante: <b>${rest} días</b></div></div><div style="font-size:11.5px;margin-bottom:4px">Progreso: <b>${pct}%</b> (${pasados}/${j.dias} días)</div><div style="background:#160f23;height:8px;border-radius:6px;overflow:hidden"><div style="background:#a65cf5;width:${pct}%;height:100%"></div></div></div>`;
     }).join('');
   }
   document.getElementById('modalCol').showModal();
 }
 function invitarWA() {
-  const link = location.origin + '/?ref={{ uid }}';
-  window.open('https://wa.me' + encodeURIComponent('Te invito a LUXORA 2027: ' + link), '_blank');
+  window.open('https://wa.me' + encodeURIComponent('Te invito a LUXORA 2027: ' + location.origin + '/?ref={{ uid }}'), '_blank');
 }
-</script>
-</body></html>
-
+</script></body></html>

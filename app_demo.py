@@ -182,7 +182,7 @@ def registro():
     <div class="campo"><input name="celular" placeholder="Número de celular" required></div>
     <div class="campo"><input id="cReg1" class="con-ojo" name="clave" type="password" placeholder="Contraseña" required><button type="button" class="ojo" onclick="ver('cReg1')" aria-label="Mostrar contraseña"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12 Q12 -2 22 12 Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     <div class="campo"><input id="cReg2" class="con-ojo" name="clave2" type="password" placeholder="Repetir contraseña" required><button type="button" class="ojo" onclick="ver('cReg2')" aria-label="Mostrar repetir contraseña"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12 Q12 -2 22 12 Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-    <button type="submit" class="btn">Registrarme</button></"""
+    <button type="submit" class="btn">Registrarme</button>"""
 @app.route("/salir", methods=["POST", "GET"])
 def salir():
     session.clear()

@@ -379,14 +379,14 @@ def recuperar():
                     db.execute("UPDATE usuarios SET clave_hash = ? WHERE celular = ?", (generate_password_hash(clave), celular))
                     db.execute("DELETE FROM recuperacion WHERE celular = ?", (celular,))
                     mensaje = "Contraseña actualizada. Ya podés iniciar sesión."
-    return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recuperar clave</title>
+    return f'''<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recuperar clave</title>
     <style>body{{background:#160f23;color:#fff;font-family:Arial;text-align:center;padding:24px}}.card{{background:#281b3e;border:1px solid #8956dc;border-radius:16px;padding:24px;max-width:380px;margin:auto}}
     input,button{{width:100%;padding:12px;margin:8px 0;border-radius:10px;box-sizing:border-box}}input{{background:#140d21;color:#fff;border:1px solid #69518b}}
     button{{background:#7650aa;color:#fff;border:0;font-weight:bold}}a{{color:#d9c5ff;display:block;margin-top:16px}}</style></head>
     <body><div class="card"><h2>🔑 Recuperar Contraseña</h2><p style="color:#fbbf24">{mensaje}</p>
     <form method="post"><input name="celular" placeholder="Tu celular" required><input name="codigo" placeholder="Código de recuperación" required>
     <input name="clave" type="password" placeholder="Nueva contraseña" required><button type="submit">Cambiar clave</button></form>
-    <a href="/acceso">← Volver al acceso</a></div></body></html>"""
+    <a href="/acceso"> Volver al acceso</a></div></body></html>"""
 
 @app.route("/admin", methods=["GET", "POST"])
 def admin():

@@ -2,27 +2,26 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Recargar Saldo — LUXORA</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recarga virtual - LUXORA 2027</title>
 <style>
-  body { font-family: Arial, sans-serif; background:#160f23; color:#fff; margin:0; padding:20px; text-align:center; }
-  .card { background:#241838; border:1px solid #8956dc; border-radius:16px; padding:20px; max-width:390px; margin:auto; }
-  .dato { background:#140d21; border:1px solid #69518b; border-radius:10px; padding:12px; margin:10px 0; text-align:left; font-size:14px; }
-  .btn { display:block; width:100%; padding:13px; margin-top:12px; border-radius:12px; background:#25d366; color:#111; font-weight:bold; text-decoration:none; box-sizing:border-box; }
-  a.volver { color:#d9c5ff; display:block; margin-top:16px; text-decoration:none; }
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:radial-gradient(circle at top,#382257,#160f23 65%);color:#fff;font-family:Arial,sans-serif;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto}
+.card{background:linear-gradient(155deg,#33214b,#211633);border:1px solid #8c6bb8;border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+h1{margin:0 0 6px;font-size:22px;color:#f3d27a;text-align:center}
+.sub{margin:0 0 14px;text-align:center;color:#d6c3f2;font-size:13px}
+.dato{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#1a1128;border:1px solid #634987;border-radius:12px;padding:11px 12px;margin-bottom:9px}
+.dato small{display:block;color:#bfa8df;font-size:11px}
+.dato strong{font-size:14px;color:#fff;word-break:break-all}
+.btn-copy{background:#6d49a3;color:#fff;border:0;border-radius:9px;padding:8px 11px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.rapidos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px}
+.rapidos button{background:#3f2a5e;color:#f6df98;border:1px solid #8a6ab8;border-radius:10px;padding:10px 4px;font-weight:700;font-size:13px;cursor:pointer}
+label{display:block;font-size:13px;color:#e4d5fa;margin-bottom:6px;font-weight:700}
+input[type="number"],input[type="file"]{width:100%;padding:12px;border-radius:11px;border:1px solid #8c6bb8;background:#1a1128;color:#fff;font-size:15px;margin-bottom:14px}
+.btn-enviar{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(135deg,#f0c75e,#c9972c);color:#1b1026;font-size:16px;font-weight:700;cursor:pointer}
+.alerta{background:rgba(243,210,122,.14);border:1px solid #f3d27a;color:#ffe69c;padding:12px;border-radius:12px;font-size:13px;margin-bottom:14px;text-align:center}
+.revision{background:rgba(137,92,255,.18);border:1px solid #9d7dff;color:#efe8ff;padding:18px;border-radius:14px;text-align:center}
+.volver{display:block;text-align:center;color:#d9c5ff;text-decoration:none;padding:12px;font-weight:700;font-size:14px}
 </style>
 </head>
-<body>
-<div class="card">
-  <h2 style="color:#f5d77f;margin-top:0;">💳 Recargar Saldo</h2>
-  <p style="font-size:14px;color:#ddd;">Transferí el monto que quieras cargar a la siguiente cuenta oficial:</p>
-  <div class="dato"><b>Alias:</b> {{ cuenta['alias'] }}</div>
-  <div class="dato"><b>CBU / CVU:</b> {{ cuenta['cbu'] }}</div>
-  <div class="dato"><b>Titular:</b> {{ cuenta['titular'] }}</div>
-  <div class="dato"><b>Tu ID de Usuario:</b> #{{ usuario['id'] }} ({{ usuario['celular'] }})</div>
-  <p style="font-size:13px;color:#fbbf24;">Una vez hecha la transferencia, enviá el comprobante con tu ID <b>#{{ usuario['id'] }}</b> por WhatsApp para acreditarlo al instante.</p>
-  <a class="btn" href="https://wa.me{{ usuario['id'] }}" target="_blank">📲 Enviar comprobante por WhatsApp</a>
-  <a class="volver" href="/principal">← Volver al inicio</a>
-</div>
-</body>
-</html>

@@ -97,3 +97,70 @@ function invitarWA() {
   window.open('https://wa.me' + encodeURIComponent('Te invito a LUXORA 2027: ' + location.origin + '/?ref={{ uid }}'), '_blank');
 }
 </script></body></html>
+<dialog id="tablero1" data-sorteo="1" style="background:linear-gradient(180deg,#24153d,#160f23);color:#fff;border:1px solid #d4af37;border-radius:20px;width:92%;max-width:430px;padding:18px;box-shadow:0 0 30px rgba(0,0,0,.85)">
+  <div style="text-align:center;margin-bottom:10px">
+    <div style="font-size:13px;letter-spacing:3px;color:#d9c5ff">💎 LUXORA 2027</div>
+    <h2 style="margin:6px 0;color:#f5d061;font-size:20px">🎁 SORTEO GRATUITO #<span id="numSorteoActual">1</span></h2>
+    <p style="margin:0;color:#d9c5ff;font-size:13px">50 números · 4 premios</p>
+  </div>
+  <div style="background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.5);border-radius:12px;padding:10px;margin-bottom:12px;font-size:13px;text-align:center">
+    🎟️ Derechos disponibles: <b id="derechosDisponibles" style="color:#4ade80;font-size:15px">0</b>
+    <div style="font-size:11.5px;color:#d9c5ff;margin-top:2px">1 número gratis por cada joya virtual adquirida</div>
+  </div>
+  <div id="grillaNumeros" style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:12px">
+    {% for n in range(1, 51) %}
+    <button type="button" onclick="guardarNumeroDemo(this)" style="background:#1e6b43;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:11px 0;font-weight:bold;font-size:15px">{{ "%02d"|format(n) }}</button>
+    {% endfor %}
+  </div>
+  <div style="display:flex;justify-content:center;gap:12px;font-size:12px;margin-bottom:8px;flex-wrap:wrap">
+    <span>🟢 Disponible</span><span>🟡 Reservado</span><span>🔴 Confirmado</span>
+  </div>
+  <p id="progresoPremios" style="text-align:center;font-size:12.5px;color:#d9c5ff;margin:4px 0 14px">0/50 confirmados</p>
+  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;text-align:left">
+    <div style="background:#2e1d49;border:1px solid #6b4c9a;border-radius:14px;padding:12px"><div style="color:#f5d061;font-weight:bold;font-size:14px">🥇 Primer premio</div><div id="premio1Txt" style="color:#d9c5ff;font-size:13px;margin-top:4px">Importe por definir</div></div>
+    <div style="background:#2e1d49;border:1px solid #6b4c9a;border-radius:14px;padding:12px"><div style="color:#e2e8f0;font-weight:bold;font-size:14px">🥈 Segundo premio</div><div id="premio2Txt" style="color:#d9c5ff;font-size:13px;margin-top:4px">Importe por definir</div></div>
+    <div style="background:#2e1d49;border:1px solid #6b4c9a;border-radius:14px;padding:12px"><div style="color:#f59e0b;font-weight:bold;font-size:14px">🥉 Tercer premio</div><div id="premio3Txt" style="color:#d9c5ff;font-size:13px;margin-top:4px">Importe por definir</div></div>
+    <div style="background:#2e1d49;border:1px solid #6b4c9a;border-radius:14px;padding:12px"><div style="color:#fbbf24;font-weight:bold;font-size:14px">🎁 Cuarto premio</div><div id="premio4Txt" style="color:#d9c5ff;font-size:13px;margin-top:4px">Importe por definir</div></div>
+  </div>
+  <div style="background:#221538;border:1px solid #583c87;border-radius:12px;padding:10px;margin-bottom:12px;text-align:left;font-size:12.5px"><b style="color:#f5d061">🎫 Mis números elegidos</b><div id="misNumerosLista" style="margin-top:6px;color:#e5d6ff">Todavía no elegiste números.</div></div>
+  <div style="background:#221538;border:1px solid #583c87;border-radius:12px;padding:10px;margin-bottom:14px;text-align:left;font-size:12.5px"><b style="color:#f5d061">🏆 Historial de ganadores</b><div id="historialGanadoresLista" style="margin-top:6px;color:#e5d6ff">Aún no hay sorteos finalizados.</div></div>
+  <button type="button" onclick="this.closest('dialog').close()" style="width:100%;background:linear-gradient(90deg,#7c4dff,#9c6bff);color:#fff;border:0;border-radius:14px;padding:13px;font-weight:bold;font-size:15px">Volver</button>
+</dialog>
+<script>
+async function actualizarDemo(t) {
+  const r = await fetch('/api/sorteos-demo/' + (t.dataset.sorteo || '1'), {cache: 'no-store'});
+  if (!r.ok) return;
+  const d = await r.json();
+  t.dataset.sorteo = d.sorteo_actual || 1;
+  document.getElementById('numSorteoActual').textContent = d.sorteo_actual || 1;
+  document.getElementById('derechosDisponibles').textContent = d.disponibles ?? 0;
+  document.getElementById('progresoPremios').textContent = (d.confirmados || 0) + '/50 números confirmados';
+  for (let i = 1; i <= 4; i++) {
+    const m = Number(d.premios?.[String(i)] || 0);
+    document.getElementById('premio' + i + 'Txt').textContent = m > 0 ? '$' + m.toLocaleString('es-AR') : 'Importe por definir';
+  }
+  t.querySelectorAll('#grillaNumeros button').forEach(b => {
+    const n = Number(b.textContent.trim()), est = d.estados?.[String(n)], oc = d.ocupados.includes(n);
+    b.disabled = oc || (d.disponibles ?? 0) <= 0;
+    b.style.background = est === 'pendiente' ? '#eab308' : (oc ? '#dc2626' : '#1e6b43');
+    b.style.color = est === 'pendiente' ? '#160f23' : '#fff';
+  });
+  document.getElementById('misNumerosLista').innerHTML = d.mis_numeros?.length
+    ? d.mis_numeros.map(x => `<div>Sorteo #${x.sorteo} · Nº <b>${String(x.numero).padStart(2,'0')}</b> (${x.estado === 'aprobado' ? '🔴 Confirmado' : '🟡 Reservado'})</div>`).join('')
+    : 'Todavía no elegiste números.';
+  document.getElementById('historialGanadoresLista').innerHTML = d.historial?.length
+    ? d.historial.map(g => `<div>Sorteo #${g.sorteo} · ${g.premio}º Premio: Nº <b>${String(g.numero).padStart(2,'0')}</b>${g.importe > 0 ? ' · $' + Number(g.importe).toLocaleString('es-AR') : ''}</div>`).join('')
+    : 'Aún no hay sorteos finalizados.';
+}
+async function guardarNumeroDemo(b) {
+  const t = b.closest('[id^="tablero"]');
+  b.disabled = true;
+  const r = await fetch('/api/sorteos-demo/' + (t.dataset.sorteo || '1'), {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({numero: Number(b.textContent.trim())})
+  });
+  const d = await r.json();
+  if (!r.ok) alert(d.error || 'No se pudo elegir');
+  await actualizarDemo(t);
+}
+</script>

@@ -144,3 +144,43 @@
     <div class="modal-specs">
       <div class="spec-row"><span class="spec-label">Valor virtual:</span><span class="spec-val spec-gold" id="modalPrice">$0</span></div>
       
+<div class="spec-row"><span class="spec-label">Pago diario:</span><span class="spec-val" id="modalDaily">$0</span></div>
+      <div class="spec-row"><span class="spec-label">Duración del ciclo:</span><span class="spec-val" id="modalCycle">0 días</span></div>
+      <div class="spec-row"><span class="spec-label">Integrantes activos req.:</span><span class="spec-val spec-lila" id="modalActive">0</span></div>
+      <div class="spec-row"><span class="spec-label">Retorno total:</span><span class="spec-val spec-gold" id="modalTotal">$0</span></div>
+      <div class="spec-row"><span class="spec-label">Cantidad máx. activa:</span><span class="spec-val spec-lila" id="modalMax">1</span></div>
+    </div>
+    <div class="modal-msg" id="modalMsg"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-buy" id="btnAdquirir" onclick="confirmarCompra()">Adquirir</button>
+      <button type="button" class="btn-close" onclick="cerrarModal()">Cerrar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="coleccionModal">
+  <div class="modal-box">
+    <h3 class="modal-title">👑 Mi Colección</h3>
+    <div id="coleccionLista">Cargando...</div>
+    <button type="button" class="btn-close" style="width:100%;margin-top:8px" onclick="document.getElementById('coleccionModal').classList.remove('active')">Cerrar</button>
+  </div>
+</div>
+
+<script>
+  const joyasCatalogo = [
+    { nombre: "Amatista", precio: 10000, ciclo: 5, activos: 0, diaria: 3800, max: 1, ok: true, c1: "#f5d0fe", c2: "#a855f7", c3: "#4c1d95" },
+    { nombre: "Rubí", precio: 20000, ciclo: 5, activos: 2, diaria: 6000, max: 1, ok: true, c1: "#fecdd3", c2: "#e11d48", c3: "#881337" },
+    { nombre: "Esmeralda", precio: 30000, ciclo: 10, activos: 4, diaria: 4300, max: 1, ok: true, c1: "#a7f3d0", c2: "#10b981", c3: "#064e3b" },
+    { nombre: "Zafiro", precio: 50000, ciclo: 10, activos: 6, diaria: 6500, max: 2, ok: true, c1: "#bfdbfe", c2: "#2563eb", c3: "#1e3a8a" },
+    { nombre: "Topacio", precio: 80000, ciclo: 10, activos: 8, diaria: 10000, max: 2, ok: true, c1: "#fef08a", c2: "#f59e0b", c3: "#78350f" },
+    { nombre: "Aguamarina", precio: 120000, ciclo: 15, activos: 10, diaria: 11000, max: 3, ok: true, c1: "#cffafe", c2: "#06b6d4", c3: "#164e63" },
+    { nombre: "Granate", precio: 150000, ciclo: 15, activos: 12, diaria: 14000, max: 3, ok: true, c1: "#fecaca", c2: "#b91c1c", c3: "#450a0a" },
+    { nombre: "Ópalo", precio: 180000, ciclo: 20, activos: 15, diaria: 12500, max: 3, ok: true, c1: "#f3e8ff", c2: "#94a3b8", c3: "#334155" },
+    { nombre: "Turmalina", precio: 220000, ciclo: 20, activos: 15, diaria: 15000, max: 3, ok: true, c1: "#fbcfe8", c2: "#db2777", c3: "#831843" },
+    { nombre: "Tanzanita", precio: 250000, ciclo: 30, activos: 15, diaria: 12000, max: 3, ok: true, c1: "#ddd6fe", c2: "#4f46e5", c3: "#312e81" },
+    { nombre: "Diamante blanco", precio: 300000, ciclo: 30, activos: 15, diaria: 15000, max: 1, ok: true, c1: "#ffffff", c2: "#cbd5e1", c3: "#475569" },
+    { nombre: "Diamante rosa", precio: 350000, ciclo: 40, activos: 20, diaria: 14000, max: 1, ok: true, c1: "#fce7f3", c2: "#f43f5e", c3: "#9f1239" },
+    { nombre: "Diamante azul", precio: 400000, ciclo: 50, activos: 20, diaria: 16000, max: 1, ok: true, c1: "#e0f2fe", c2: "#0284c7", c3: "#075985" },
+    { nombre: "Diamante negro", precio: 500000, ciclo: 50, activos: 25, diaria: 18000, max: 1, ok: true, c1: "#cbd5e1", c2: "#334155", c3: "#020617" },
+    { nombre: "Diamante dorado", precio: 600000, ciclo: 70, activos: 30, diaria: 23000, max: 1, ok: false, c1: "#fef9c3", c2: "#eab308", c3: "#713f12" }
+  ];

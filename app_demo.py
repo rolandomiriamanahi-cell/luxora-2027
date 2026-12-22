@@ -150,7 +150,7 @@ def acceso():
     <button type="submit" class="btn">Ingresar</button></form>
     <div class="links"><a href="/registro">Crear cuenta nueva</a><a href="/recuperar">Olvidé mi clave</a></div></div>
     <script>function ver(id){{const i=document.getElementById(id);i.type=i.type==='password'?'text':'password';}}</script></body></html>"""
- @app.route("/registro", methods=["GET", "POST"])
+@app.route("/registro", methods=["GET", "POST"])
 def registro():
     error = ""
     ref = request.args.get("ref", "")

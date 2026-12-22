@@ -350,7 +350,7 @@ def historial():
     ) or "<p>Sin movimientos todavía.</p>"
     return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Historial LUXORA</title>
     <style>body{{background:#160f23;color:#fff;font-family:Arial;text-align:center;padding:20px}}.wrap{{max-width:420px;margin:auto}}a{{color:#d9c5ff;display:block;margin-top:16px}}</style></head>
-    <body><div class="wrap"><h2>📋 Mi Historial</h2>{filas}<a href="/principal">← Volver al inicio</a></div></body></html>"""
+    <body><div class="wrap"><h2> Mi Historial</h2>{filas}<a href="/principal">← Volver al inicio</a></div></body></html>"""
 
 @app.route("/panel")
 def panel():

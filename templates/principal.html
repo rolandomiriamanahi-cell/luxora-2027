@@ -1,48 +1,53 @@
-.col-item { background: rgba(14, 4, 26, 0.75); border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 12px; padding: 10px; margin-bottom: 10px; text-align: left; font-size: 12px; }
-    .bar-bg { background: rgba(255,255,255,0.12); height: 8px; border-radius: 99px; overflow: hidden; margin-top: 6px; }
-    .bar-fill { background: linear-gradient(90deg, #c084fc, #fde047); height: 100%; }
-  </style>
-</head>
-<body>
-<div class="container">
-  <header class="header-box">
-    <div class="diamond-hero">💎</div>
-    <h1 class="brand-title">LUXORA 2027</h1>
-    <p class="brand-sub">Colección Virtual de Alta Joyería</p>
-  </header>
-
-  <section class="balance-panel">
-    <div class="balance-item">
-      <div class="balance-label">Saldo Disponible</div>
-      <div class="balance-value" id="saldoDisplay">${{ saldo|default("0") }}</div>
-    </div>
-    <div class="balance-item">
-      <div class="balance-label">Usuario ID</div>
-      <div class="balance-value">#{{ uid|default("1") }}</div>
-    </div>
-  </section>
-
-  <nav class="actions-grid">
-    <a href="/recarga" class="action-card"><span class="action-icon">💳</span><span>Recargar</span></a>
-    <a href="/retiro-demo" class="action-card"><span class="action-icon">🏦</span><span>Retirar</span></a>
-    <a href="/checkin" class="action-card"><span class="action-icon">✨</span><span>Check-in Diario</span></a>
-    <button type="button" class="action-card" onclick="abrirColeccion()"><span class="action-icon">👑</span><span>Mi Colección</span></button>
-  </nav>
-
-  <section class="social-grid">
-    <a href="https://whatsapp.com{{ ('Sumate a LUXORA 2027 con mi enlace: ' ~ request.url_root ~ 'registro?ref=' ~ uid)|urlencode }}" target="_blank" class="social-card btn-wa"><span>📲</span><span>Invitar WhatsApp</span></a>
-    <a href="https://t.me" target="_blank" class="social-card btn-tg"><span>✈️</span><span>Soporte Telegram</span></a>
-  </section>
-
-  <section class="catalog-section">
-    <h2 class="section-title">✦ CATÁLOGO DE JOYAS VIRTUALES ✦</h2>
-    <div class="gems-grid" id="gemsGrid"></div>
-  </section>
-</div>
-
-<div class="modal-overlay" id="productModal">
-  <div class="modal-box">
-    <div class="modal-gem-big" id="modalGemSvg"></div>
-    <h3 class="modal-title" id="modalName">Joya</h3>
-    <div class="modal-specs">
-      <div class="spec-row"><span class="spec-label">Valor virtual:</span><span class="spec-val spec-gold" id="modalPrice">$0</span></div>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUXORA 2027</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0e041a; --bg-mid: #1c0836; --card-bg: rgba(34, 12, 64, 0.85);
+      --lila-glow: #c084fc; --lila-bright: #e879f9; --gold-main: #d4af37;
+      --gold-light: #fde047; --text-main: #f8fafc; --text-muted: #cbd5e1;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at top, #2a0c52 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      color: var(--text-main); min-height: 100vh; padding: 16px 14px 40px;
+    }
+    .container { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .header-box {
+      background: linear-gradient(145deg, rgba(45, 15, 84, 0.92), rgba(22, 6, 44, 0.95));
+      border: 1px solid rgba(212, 175, 55, 0.55); border-radius: 20px;
+      padding: 18px 16px; text-align: center; box-shadow: 0 0 24px rgba(192, 132, 252, 0.22);
+    }
+    .diamond-hero { font-size: 40px; display: inline-block; filter: drop-shadow(0 0 14px #e879f9) drop-shadow(0 0 24px #fde047); }
+    .brand-title {
+      font-family: 'Cinzel', serif; font-size: 26px; letter-spacing: 3px;
+      background: linear-gradient(90deg, #fde047, #d4af37, #f3e8ff);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-top: 6px;
+    }
+    .brand-sub { font-size: 12px; color: var(--lila-glow); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
+    .balance-panel {
+      background: linear-gradient(135deg, rgba(39, 13, 74, 0.95), rgba(24, 7, 48, 0.95));
+      border: 1.5px solid var(--gold-main); border-radius: 20px; padding: 16px;
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
+    }
+    .balance-item { background: rgba(14, 4, 26, 0.65); border: 1px solid rgba(192, 132, 252, 0.3); border-radius: 14px; padding: 12px; text-align: center; }
+    .balance-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; }
+    .balance-value { font-size: 20px; font-weight: 700; color: var(--gold-light); margin-top: 4px; }
+    .actions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .action-card {
+      background: var(--card-bg); border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 16px;
+      padding: 18px 12px; text-decoration: none; color: var(--text-main); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 15px;
+    }
+    .action-icon { font-size: 28px; line-height: 1; }
+    .social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .social-card {
+      border-radius: 16px; padding: 14px 12px; text-decoration: none; color: #ffffff;
+      display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 13px; border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+      

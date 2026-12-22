@@ -205,7 +205,7 @@ def api_adquirir():
     if not item:
         return jsonify({"error": "Joya no encontrada."}), 404
     if not item["ok"]:
-eturn jsonify({"error": "Esta joya estará disponible próximamente."}), 400
+return jsonify({"error": "Esta joya estará disponible próximamente."}), 400
     with get_db() as db:
         activas = db.execute("SELECT COUNT(*) FROM compras_joyas WHERE usuario_id = ? AND joya = ? AND dias_cobrados < dias", (u["id"], item["nombre"])).fetchone()[0]
         if activas >= item["max"]:

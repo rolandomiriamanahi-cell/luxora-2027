@@ -362,7 +362,7 @@ def panel():
     return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mi Perfil LUXORA</title>
     <style>body{{background:#160f23;color:#fff;font-family:Arial;text-align:center;padding:20px}}.card{{background:#281b3e;border:1px solid #8956dc;border-radius:16px;padding:20px;max-width:380px;margin:auto}}
     a{{color:#d9c5ff;display:block;margin-top:16px}}</style></head>
-    <body><div class="card"><h2>👤 Mi Perfil</h2><p>ID Usuario: <b>#{u['id']}</b></p><p>Celular: <b>{u['celular']}</b></p>
+    <body><div class="card"><h2> Mi Perfil</h2><p>ID Usuario: <b>#{u['id']}</b></p><p>Celular: <b>{u['celular']}</b></p>
     <p>Saldo: <b>${int(u['saldo']):,}</b></p><p>Invitados registrados: <b>{refs}</b></p><a href="/principal">← Volver al inicio</a></div></body></html>"""
 @app.route("/recuperar", methods=["GET", "POST"])
 def recuperar():

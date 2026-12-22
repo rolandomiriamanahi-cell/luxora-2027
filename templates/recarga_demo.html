@@ -25,3 +25,76 @@ input[type="number"],input[type="file"]{width:100%;padding:12px;border-radius:11
 .volver{display:block;text-align:center;color:#d9c5ff;text-decoration:none;padding:12px;font-weight:700;font-size:14px}
 </style>
 </head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>💳 Recarga Virtual</h1>
+    <p class="sub">Entorno de prueba LUXORA 2027 · Validación manual en panel admin</p>
+
+    {% if mensaje %}
+      <div class="alerta">{{ mensaje }}</div>
+    {% endif %}
+
+    <div class="dato">
+      <div><small>Alias</small><strong id="txt-alias">{{ alias }}</strong></div>
+      <button type="button" class="btn-copy" onclick="copiar('txt-alias', this)">Copiar</button>
+    </div>
+    <div class="dato">
+      <div><small>CVU / CBU</small><strong id="txt-cbu">{{ cbu }}</strong></div>
+      <button type="button" class="btn-copy" onclick="copiar('txt-cbu', this)">Copiar</button>
+    </div>
+    <div class="dato">
+      <div><small>Titular</small><strong>{{ titular }}</strong></div>
+    </div>
+  </div>
+
+  <div class="card">
+    {% if pendiente %}
+      <div class="revision">
+        <div style="font-size:36px">⏳</div>
+        <h3 style="margin:8px 0">Recarga en revisión</h3>
+        <p style="font-size:13px;line-height:1.45;margin:0">
+          Ya tenés una solicitud enviada esperando aprobación del administrador. Apenas sea validada, el saldo virtual se acreditará en tu cuenta.
+        </p>
+      </div>
+    {% else %}
+      <form method="post" enctype="multipart/form-data">
+        <input type="hidden" name="csrf" value="{{ token }}">
+
+        <label>Seleccioná o escribí el importe ($)</label>
+        <div class="rapidos">
+          <button type="button" onclick="ponerMonto(10000)">$10.000</button>
+          <button type="button" onclick="ponerMonto(20000)">$20.000</button>
+          <button type="button" onclick="ponerMonto(50000)">$50.000</button>
+          <button type="button" onclick="ponerMonto(100000)">$100.000</button>
+          <button type="button" onclick="ponerMonto(200000)">$200.000</button>
+          <button type="button" onclick="ponerMonto(500000)">$500.000</button>
+        </div>
+
+        <input type="number" id="importe" name="importe" placeholder="Ej: 10000" min="1000" required>
+
+        <label for="comprobante">Adjuntar comprobante (PNG, JPG, WEBP o PDF)</label>
+        <input type="file" id="comprobante" name="comprobante" accept=".png,.jpg,.jpeg,.webp,.pdf" required>
+
+        <button type="submit" class="btn-enviar">Enviar comprobante</button>
+      </form>
+    {% endif %}
+  </div>
+
+  <a href="/principal" class="volver">← Volver al inicio</a>
+</div>
+
+<script>
+function ponerMonto(v) {
+  document.getElementById('importe').value = v;
+}
+function copiar(id, btn) {
+  const txt = document.getElementById(id).innerText;
+  navigator.clipboard.writeText(txt);
+  const orig = btn.innerText;
+  btn.innerText = '¡Copiado!';
+  setTimeout(() => btn.innerText = orig, 1500);
+}
+</script>
+</body>
+</html>

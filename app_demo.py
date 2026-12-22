@@ -142,18 +142,15 @@ def acceso():
             session["uid"] = u["id"]
             return redirect(url_for("principal"))
         error = "Celular o contraseña incorrectos."
-    if os.path.exists("templates/bienvenida.html"):
-        return render_template("bienvenida.html", error=error)
-    return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LUXORA - Acceso</title>
-    <style>body{{background:#160f23;color:#fff;font-family:Arial;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;padding:16px}}
-    .box{{background:#241838;border:1px solid #8956dc;border-radius:18px;padding:24px;width:100%;max-width:380px;text-align:center}}
-    input,button{{width:100%;padding:12px;margin:8px 0;border-radius:10px;box-sizing:border-box;font-size:15px}}
-    input{{background:#140d21;color:#fff;border:1px solid #69518b}}button{{background:#7650aa;color:#fff;border:0;font-weight:bold;cursor:pointer}}
-    a{{color:#d9c5ff}}</style></head><body><div class="box"><h2>💎 LUXORA</h2><p style="color:#f87171">{error}</p>
-    <form method="post"><input name="celular" placeholder="Número de celular" required><input name="clave" type="password" placeholder="Contraseña" required>
-    <button type="submit">Ingresar</button></form><p><a href="/registro">Crear cuenta nueva</a> · <a href="/recuperar">Olvidé mi clave</a></p></div></body></html>"""
-
-@app.route("/registro", methods=["GET", "POST"])
+    return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LUXORA 2027 - Ingreso</title>
+    <style>*{{box-sizing:border-box}}body{{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;background:#160F23;color:#fff;font-family:Arial,sans-serif;padding:18px}}.box{{background:#503477;border:1px solid rgba(224,195,255,.55);border-radius:22px;padding:28px 22px;width:100%;max-width:390px;text-align:center;box-shadow:0 0 28px rgba(168,118,224,.35)}}.gem{{font-size:50px;filter:drop-shadow(0 0 14px rgba(255,255,255,.85));margin-bottom:4px}}h1{{margin:0 0 18px;font-size:26px;letter-spacing:3px;color:#fff}}.campo{{position:relative;margin:11px 0}}input{{width:100%;padding:15px 16px;border-radius:14px;background:rgba(22,15,35,.68);color:#fff;border:1px solid #c99eff;font-size:16px;outline:none}}input::placeholder{{color:#e5d4ff}}input:focus{{border-color:#fff;box-shadow:0 0 10px rgba(224,195,255,.5)}}.con-ojo{{padding-right:52px}}.ojo{{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;padding:8px;cursor:pointer;display:flex;align-items:center}}.btn{{width:100%;padding:15px;margin-top:10px;border:0;border-radius:14px;background:linear-gradient(135deg,#9b5de5,#c77dff);color:#fff;font-size:17px;font-weight:bold;cursor:pointer;box-shadow:0 4px 16px rgba(199,125,255,.4)}}.links{{margin-top:18px;display:flex;flex-direction:column;gap:12px;font-size:15px}}a{{color:#fff;text-decoration:underline}}.err{{color:#ffd1d1;font-size:14px;font-weight:bold;margin:0 0 10px}}</style></head><body><div class="box">
+    <div class="gem">💎</div><h1>LUXORA 2027</h1>{f'<p class="err">{error}</p>' if error else ''}
+    <form method="post"><div class="campo"><input name="celular" placeholder="Número de celular" required></div>
+    <div class="campo"><input id="cIng" class="con-ojo" name="clave" type="password" placeholder="Contraseña" required><button type="button" class="ojo" onclick="ver('cIng')" aria-label="Mostrar contraseña"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12 Q12 -2 22 12 Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <button type="submit" class="btn">Ingresar</button></form>
+    <div class="links"><a href="/registro">Crear cuenta nueva</a><a href="/recuperar">Olvidé mi clave</a></div></div>
+    <script>function ver(id){{const i=document.getElementById(id);i.type=i.type==='password'?'text':'password';}}</script></body></html>"""
+    @app.route("/registro", methods=["GET", "POST"])
 def registro():
     error = ""
     ref = request.args.get("ref", "")
@@ -161,9 +158,14 @@ def registro():
         celular = request.form.get("celular", "").strip()
         nombre = request.form.get("nombre", "").strip()
         clave = request.form.get("clave", "")
+        clave2 = request.form.get("clave2", "")
         ref = request.form.get("ref", "").strip()
-        if len(celular) < 6 or len(clave) < 4:
+        if not nombre:
+            error = "Ingresá tu nombre."
+        elif len(celular) < 6 or len(clave) < 4:
             error = "Ingresá un celular válido y clave de al menos 4 caracteres."
+        elif clave != clave2:
+            error = "Las contraseñas no coinciden."
         else:
             try:
                 with get_db() as db:
@@ -172,15 +174,15 @@ def registro():
                 return redirect(url_for("principal"))
             except sqlite3.IntegrityError:
                 error = "Ese número de celular ya está registrado."
-    return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LUXORA - Registro</title>
-    <style>body{{background:#160f23;color:#fff;font-family:Arial;display:flex;justify-content:center;align-items:center;min-height:100vh;margin:0;padding:16px}}
-    .box{{background:#241838;border:1px solid #8956dc;border-radius:18px;padding:24px;width:100%;max-width:380px;text-align:center}}
-    input,button{{width:100%;padding:12px;margin:8px 0;border-radius:10px;box-sizing:border-box;font-size:15px}}
-    input{{background:#140d21;color:#fff;border:1px solid #69518b}}button{{background:#7650aa;color:#fff;border:0;font-weight:bold;cursor:pointer}}
-    a{{color:#d9c5ff}}</style></head><body><div class="box"><h2>💎 Registro LUXORA</h2><p style="color:#f87171">{error}</p>
-    <form method="post"><input name="nombre" placeholder="Tu nombre"><input name="celular" placeholder="Número de celular" required>
-    <input name="clave" type="password" placeholder="Creá una contraseña" required><input name="ref" val
-    <button type="submit">Registrarme</button></form><p><a href="/acceso">Ya tengo cuenta</a></p></div></body></html>"""
+    return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LUXORA 2027 - Registro</title>
+    <style>*{{box-sizing:border-box}}body{{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;background:#160F23;color:#fff;font-family:Arial,sans-serif;padding:18px}}.box{{background:#503477;border:1px solid rgba(224,195,255,.55);border-radius:22px;padding:28px 22px;width:100%;max-width:390px;text-align:center;box-shadow:0 0 28px rgba(168,118,224,.35)}}.gem{{font-size:50px;filter:drop-shadow(0 0 14px rgba(255,255,255,.85));margin-bottom:4px}}h1{{margin:0 0 18px;font-size:26px;letter-spacing:3px;color:#fff}}.campo{{position:relative;margin:11px 0}}input{{width:100%;padding:15px 16px;border-radius:14px;background:rgba(22,15,35,.68);color:#fff;border:1px solid #c99eff;font-size:16px;outline:none}}input::placeholder{{color:#e5d4ff}}input:focus{{border-color:#fff;box-shadow:0 0 10px rgba(224,195,255,.5)}}.con-ojo{{padding-right:52px}}.ojo{{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;padding:8px;cursor:pointer;display:flex;align-items:center}}.btn{{width:100%;padding:15px;margin-top:10px;border:0;border-radius:14px;background:linear-gradient(135deg,#9b5de5,#c77dff);color:#fff;font-size:17px;font-weight:bold;cursor:pointer;box-shadow:0 4px 16px rgba(199,125,255,.4)}}.links{{margin-top:18px;font-size:15px}}a{{color:#fff;text-decoration:underline}}.err{{color:#ffd1d1;font-size:14px;font-weight:bold;margin:0 0 10px}}</style></head><body><div class="box">
+    <div class="gem">💎</div><h1>LUXORA 2027</h1><p id="errMsg" class="err" style="display:{'block' if error else 'none'}">{error}</p>
+    <form method="post" onsubmit="return check()"><input type="hidden" name="ref" value="{ref}">
+    <div class="campo"><input name="nombre" placeholder="Nombre" required></div>
+    <div class="campo"><input name="celular" placeholder="Número de celular" required></div>
+    <div class="campo"><input id="cReg1" class="con-ojo" name="clave" type="password" placeholder="Contraseña" required><button type="button" class="ojo" onclick="ver('cReg1')" aria-label="Mostrar contraseña"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12 Q12 -2 22 12 Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <div class="campo"><input id="cReg2" class="con-ojo" name="clave2" type="password" placeholder="Repetir contraseña" required><button type="button" class="ojo" onclick="ver('cReg2')" aria-label="Mostrar repetir contraseña"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12 Q12 -2 22 12 Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    <button type="submit" class="btn">Registrarme</button></
 @app.route("/salir", methods=["POST", "GET"])
 def salir():
     session.clear()

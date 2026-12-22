@@ -302,13 +302,13 @@ def retiro_demo():
                 db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Retiro', ?, 'En revisión', ?)", (u["id"], -monto, f"Alias/CBU: {alias}"))
             msg = "Solicitud de retiro enviada (En revisión)."
             u = usuario_actual()
-    return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Retiro LUXORA</title>
+    return f'''<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Retiro LUXORA</title>
     <style>body{{background:#160f23;color:#fff;font-family:Arial;text-align:center;padding:24px}}.card{{background:#281b3e;border:1px solid #8956dc;border-radius:16px;padding:24px;max-width:380px;margin:auto}}
     input,button{{width:100%;padding:12px;margin:8px 0;border-radius:10px;box-sizing:border-box}}input{{background:#140d21;color:#fff;border:1px solid #69518b}}
     button{{background:#7650aa;color:#fff;border:0;font-weight:bold}}a{{color:#d9c5ff;display:block;margin-top:16px}}</style></head>
-    <body><div class="card"><h2>💸 Solicitar Retiro</h2><p>Saldo disponible: <b>${int(u['saldo']):,}</b></p><p style="color:#fbbf24">{msg}</p>
+    <body><div class="card"><h2> Solicitar Retiro</h2><p>Saldo disponible: <b>${int(u['saldo']):,}</b></p><p style="color:#fbbf24">{msg}</p>
     <form method="post"><input name="monto" type="number" placeholder="Monto a retirar (mín. 2000)" required><input name="alias" placeholder="Tu Alias o CBU/CVU" required>
-    <button type="submit">Confirmar retiro</button></form><a href="/principal">← Volver al inicio</a></div></body></html>"""
+    <button type="submit">Confirmar retiro</button></form><a href="/principal">← Volver al inicio</a></div></body></html>'''
 @app.route("/bono", methods=["GET", "POST"])
 def bono():
     u = usuario_actual()
@@ -328,13 +328,13 @@ def bono():
                     msg = "¡Bono de $1.000 acreditado!"
         else:
             msg = "Código inválido o vencido."
-    return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bono LUXORA</title>
+    return f'''<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bono LUXORA</title>
     <style>body{{background:#160f23;color:#fff;font-family:Arial;text-align:center;padding:24px}}.card{{background:#281b3e;border:1px solid #8956dc;border-radius:16px;padding:24px;max-width:380px;margin:auto}}
     input,button{{width:100%;padding:12px;margin:8px 0;border-radius:10px;box-sizing:border-box}}input{{background:#140d21;color:#fff;border:1px solid #69518b}}
     button{{background:#6951c5;color:#fff;border:0;font-weight:bold}}a{{color:#d9c5ff;display:block;margin-top:16px}}</style></head>
-    <body><div class="card"><h2>🎁 Canjear Bono</h2><p style="color:#4ade80">{msg}</p>
+    <body><div class="card"><h2> Canjear Bono</h2><p style="color:#4ade80">{msg}</p>
     <form method="post"><input name="codigo" placeholder="Ingresá tu código de regalo" required><button type="submit">Canjear</button></form>
-    <a href="/principal">← Volver al inicio</a></div></body></html>"""
+    <a href="/principal">← Volver al inicio</a></div></body></html>'''
 
 @app.route("/historial")
 def historial():

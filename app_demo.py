@@ -278,10 +278,9 @@ def checkin():
     return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Check-in LUXORA</title>
     <style>body{{background:#160f23;color:#fff;font-family:Arial;text-align:center;padding:24px}}.card{{background:#281b3e;border:1px solid #8956dc;border-radius:16px;padding:24px;max-width:380px;margin:auto}}
     button{{background:#895cff;color:#fff;border:0;border-radius:12px;padding:14px 20px;font-size:16px;font-weight:bold;width:100%;cursor:pointer}}button:disabled{{opacity:.5}}a{{color:#d9c5ff;display:block;margin-top:16px}}</style></head>
-    <body><div class="card"><h2>📅 Check-in Diario</h2><p>Recompensa diaria: <b>${premio}</b></p><p style="color:#4ade80">{msg}</p>
-    <form method="post"><button type="submit" {'disabled' if ya_cobro else ''}>{'✅ Ya cobraste hoy' if ya_cobro else 'Reclamar $500 ahora'}</button></form>
-    <a href="/principal">← Volver al inicio</a></div></body></html>"""
-
+    <body><div class="card"><h2> Check-in Diario</h2><p>Recompensa diaria: <b>${premio}</b></p><p style="color:#4ade80">{msg}</p>
+    <form method="post"><button type="submit">Reclamar $500 ahora</button></form>
+<a href="/principal">Volver al inicio</a></div></body></html>"""
 @app.route("/retiro-demo", methods=["GET", "POST"])
 def retiro_demo():
     u = usuario_actual()

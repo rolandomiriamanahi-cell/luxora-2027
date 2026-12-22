@@ -149,79 +149,38 @@ def acceso():
     <div class="campo"><input id="cIng" class="con-ojo" name="clave" type="password" placeholder="Contraseña" required><button type="button" class="ojo" onclick="ver('cIng')" aria-label="Mostrar contraseña"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12 Q12 -2 22 12 Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     <button type="submit" class="btn">Ingresar</button></form>
     <div class="links"><a href="/registro">Crear cuenta nueva</a><a href="/recuperar">Olvidé mi clave</a></div></div>
-    <script>function ver(id){{const i=document.getElementById(id);i.type=i.type==='password'?'text':'password';}}</script></body></html>"""
+            r<script>function ver(id){{const i=document.getElementById(id);i.type=i.type==='password'?'text':'password';}}</script></body></html>"""
 @app.route("/registro", methods=["GET", "POST"])
 def registro():
     error = ""
     ref = request.args.get("ref", "")
     if request.method == "POST":
         celular = request.form.get("celular", "").strip()
-        nombre = request.form.get("nombre", "").strip()
         clave = request.form.get("clave", "")
         clave2 = request.form.get("clave2", "")
         ref = request.form.get("ref", "").strip()
-        if not nombre:
-            error = "Ingresá tu nombre."
-        elif len(celular) < 6 or len(clave) < 4:
+        if len(celular) < 6 or len(clave) < 4:
             error = "Ingresá un celular válido y clave de al menos 4 caracteres."
         elif clave != clave2:
             error = "Las contraseñas no coinciden."
         else:
             try:
                 with get_db() as db:
-                    cur = db.execute("INSERT INTO usuarios (celular, nombre, clave_hash, saldo, referido_por) VALUES (?, ?, ?, 0, ?)", (celular, nombre, generate_password_hash(clave), ref))
+                    cur = db.execute("INSERT INTO usuarios (celular, clave_hash, saldo, referido_por) VALUES (?, ?, 0, ?)", (celular, generate_password_hash(clave), ref))
                     session["uid"] = cur.lastrowid
                 return redirect(url_for("principal"))
             except sqlite3.IntegrityError:
                 error = "Ese número de celular ya está registrado."
     return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LUXORA 2027 - Registro</title>
-    <style>*{{box-sizing:border-box}}body{{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;background:#160F23;color:#fff;font-family:Arial,sans-serif;padding:18px}}.box{{background:#503477;border:1px solid rgba(224,195,255,.55);border-radius:22px;padding:28px 22px;width:100%;max-width:390px;text-align:center;box-shadow:0 0 28px rgba(168,118,224,.35)}}.gem{{font-size:50px;filter:drop-shadow(0 0 14px rgba(255,255,255,.85));margin-bottom:4px}}h1{{margin:0 0 18px;font-size:26px;letter-spacing:3px;color:#fff}}.campo{{position:relative;margin:11px 0}}input{{width:100%;padding:15px 16px;border-radius:14px;background:rgba(22,15,35,.68);color:#fff;border:1px solid #c99eff;font-size:16px;outline:none}}input::placeholder{{color:#e5d4ff}}input:focus{{border-color:#fff;box-shadow:0 0 10px rgba(224,195,255,.5)}}.con-ojo{{padding-right:52px}}.ojo{{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;padding:8px;cursor:pointer;display:flex;align-items:center}}.btn{{width:100%;padding:15px;margin-top:10px;border:0;border-radius:14px;background:linear-gradient(135deg,#9b5de5,#c77dff);color:#fff;font-size:17px;font-weight:bold;cursor:pointer;box-shadow:0 4px 16px rgba(199,125,255,.4)}}.links{{margin-top:18px;font-size:15px}}a{{color:#fff;text-decoration:underline}}.err{{color:#ffd1d1;font-size:14px;font-weight:bold;margin:0 0 10px}}</style></head><body><div class="box">
-    <div class="gem">💎</div><h1>LUXORA 2027</h1><p id="errMsg" class="err" style="display:{'block' if error else 'none'}">{error}</p>
-    <form method="post" onsubmit="return check()"><input type="hidden" name="ref" value="{ref}">
-    <div class="campo"><input name="nombre" placeholder="Nombre" required></div>
+    <style>*{{box-sizing:border-box}}body{{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;background:#160F23;color:#fff;font-family:Arial,sans-serif;padding:18px}}.box{{background:#503477;border:1px solid rgba(224,195,255,.55);border-radius:22px;padding:28px 22px;width:100%;max-width:390px;text-align:center;box-shadow:0 0 28px rgba(168,118,224,.35)}}.gem{{font-size:50px;filter:drop-shadow(0 0 14px rgba(255,255,255,.85));margin-bottom:4px}}h1{{margin:0 0 18px;font-size:23px;letter-spacing:2px;color:#fff}}.campo{{position:relative;margin:11px 0}}input{{width:100%;padding:15px 16px;border-radius:14px;background:rgba(22,15,35,.68);color:#fff;border:1px solid #c99eff;font-size:16px;outline:none}}input::placeholder{{color:#e5d4ff}}input:focus{{border-color:#fff;box-shadow:0 0 10px rgba(224,195,255,.5)}}.con-ojo{{padding-right:52px}}.ojo{{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#fff;padding:8px;cursor:pointer;display:flex;align-items:center}}.btn{{width:100%;padding:15px;margin-top:10px;border:0;border-radius:14px;background:linear-gradient(135deg,#9b5de5,#c77dff);color:#fff;font-size:17px;font-weight:bold;cursor:pointer;box-shadow:0 4px 16px rgba(199,125,255,.4)}}.links{{margin-top:18px;font-size:15px}}a{{color:#d4af37;text-decoration:underline}}.err{{color:#ffd1d1;font-size:14px;font-weight:bold;margin:0 0 10px}}</style></head><body><div class="box">
+    <div class="gem">💎</div><h1>Bienvenido a LUXORA 2027</h1>{f'<p class="err">{error}</p>' if error else ''}
+    <form method="post"><input type="hidden" name="ref" value="{ref}">
     <div class="campo"><input name="celular" placeholder="Número de celular" required></div>
     <div class="campo"><input id="cReg1" class="con-ojo" name="clave" type="password" placeholder="Contraseña" required><button type="button" class="ojo" onclick="ver('cReg1')" aria-label="Mostrar contraseña"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12 Q12 -2 22 12 Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     <div class="campo"><input id="cReg2" class="con-ojo" name="clave2" type="password" placeholder="Repetir contraseña" required><button type="button" class="ojo" onclick="ver('cReg2')" aria-label="Mostrar repetir contraseña"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12 Q12 -2 22 12 Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
-    <button type="submit" class="btn">Registrarme</button>
-      </form>
-      <p style="text-align:center;margin-top:15px;"><a href="/acceso" style="color:#d4af37;text-decoration:none;">Volver a iniciar sesión</a></p>
-    </div>
-  </div>
-  <script>
-    document.querySelectorAll('button[aria-label*="contraseña"]').forEach(btn => {
-      btn.addEventListener('click', function() {
-        const input = this.parentElement.querySelector('input');
-        if (input) {
-          input.type = input.type === 'password' ? 'text' : 'password';
-        }
-      });
-    });
-  </script>
-</body>
-</html>"""
-      </form>
-      <p style="text-align:center;margin-top:15px;"><a href="/acceso" style="color:#d4af37;text-decoration:none;">Volver a iniciar sesión</a></p>
-    </div>
-  </div>
-  <script>
-    document.querySelectorAll('button[aria-label*="contraseña"]').forEach(btn => {
-      btn.addEventListener('click', function()
-      </form>
-      <p style="text-align:center;margin-top:15px;"><a href="/acceso" style="color:#d4af37;text-decoration:none;">Volver a iniciar sesión</a></p>
-    </div>
-  </div>
-  <script>
-    document.querySelectorAll('button[aria-label*="contraseña"]').forEach(btn => {
-      btn.addEventListener('click', function() {
-        const input = this.parentElement.querySelector('input');
-        if (input) {
-          input.type = input.type === 'password' ? 'text' : 'password';
-        }
-      });
-    });
-  </script>
-</body>
-</html>"""
+    <button type="submit" class="btn">Registrarme</button></form>
+    <div class="links"><a href="/acceso">Volver a iniciar sesión</a></div></div>
+    <script>function ver(id){{const i=document.getElementById(id);i.type=i.type==='password'?'text':'password';}}</script></body></html>"""
 @app.route("/salir", methods=["POST", "GET"])
 def salir():
     session.clear()
@@ -246,7 +205,7 @@ def api_adquirir():
     if not item:
         return jsonify({"error": "Joya no encontrada."}), 404
     if not item["ok"]:
-        return jsonify({"error": "Esta joya estará disponible próximamente."}), 400
+eturn jsonify({"error": "Esta joya estará disponible próximamente."}), 400
     with get_db() as db:
         activas = db.execute("SELECT COUNT(*) FROM compras_joyas WHERE usuario_id = ? AND joya = ? AND dias_cobrados < dias", (u["id"], item["nombre"])).fetchone()[0]
         if activas >= item["max"]:

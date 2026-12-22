@@ -1,98 +1,6 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LUXORA 2027</title>
-  <link href="https://googleapis.com" rel="stylesheet">
-  <style>
-    :root {
-      --bg-deep: #0e041a; --bg-mid: #1c0836; --card-bg: rgba(34, 12, 64, 0.85);
-      --lila-glow: #c084fc; --lila-bright: #e879f9; --gold-main: #d4af37;
-      --gold-light: #fde047; --text-main: #f8fafc; --text-muted: #cbd5e1;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background: radial-gradient(circle at top, #2a0c52 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
-      color: var(--text-main); min-height: 100vh; padding: 16px 14px 40px;
-    }
-    .container { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
-    .header-box {
-      background: linear-gradient(145deg, rgba(45, 15, 84, 0.92), rgba(22, 6, 44, 0.95));
-      border: 1px solid rgba(212, 175, 55, 0.55); border-radius: 20px;
-      padding: 18px 16px; text-align: center; box-shadow: 0 0 24px rgba(192, 132, 252, 0.22);
-    }
-    .diamond-hero { font-size: 40px; display: inline-block; filter: drop-shadow(0 0 14px #e879f9) drop-shadow(0 0 24px #fde047); }
-    .brand-title {
-      font-family: 'Cinzel', serif; font-size: 26px; letter-spacing: 3px;
-      background: linear-gradient(90deg, #fde047, #d4af37, #f3e8ff);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-top: 6px;
-    }
-    .brand-sub { font-size: 12px; color: var(--lila-glow); letter-spacing: 1.5px; text-transform: uppercase; margin-top: 2px; }
-    .balance-panel {
-      background: linear-gradient(135deg, rgba(39, 13, 74, 0.95), rgba(24, 7, 48, 0.95));
-      border: 1.5px solid var(--gold-main); border-radius: 20px; padding: 16px;
-      display: grid; grid-template-columns: 1fr 1fr; gap: 12px; box-shadow: 0 8px 25px rgba(0, 0, 0, 0.45);
-    }
-    .balance-item { background: rgba(14, 4, 26, 0.65); border: 1px solid rgba(192, 132, 252, 0.3); border-radius: 14px; padding: 12px; text-align: center; }
-    .balance-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; }
-    .balance-value { font-size: 20px; font-weight: 700; color: var(--gold-light); margin-top: 4px; }
-    .actions-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-    .action-card {
-      background: var(--card-bg); border: 1px solid rgba(212, 175, 55, 0.45); border-radius: 16px;
-      padding: 14px 10px; text-decoration: none; color: var(--text-main);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; font-weight: 600; font-size: 14px;
-    }
-    .action-icon { font-size: 24px; line-height: 1; }
-    .social-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .social-card {
-      border-radius: 16px; padding: 14px 12px; text-decoration: none; color: #ffffff;
-      display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 13px; border: 1px solid rgba(255, 255, 255, 0.25);
-    }
-    .btn-wa { background: linear-gradient(135deg, #16a34a, #15803d); border-color: #4ade80; }
-    .btn-tg { background: linear-gradient(135deg, #0284c7, #0369a1); border-color: #38bdf8; }
-    .catalog-section { margin-top: 4px; }
-    .section-title { font-family: 'Cinzel', serif; font-size: 18px; color: var(--gold-light); text-align: center; margin-bottom: 14px; letter-spacing: 1.5px; }
-    .gems-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-    .gem-card {
-      background: linear-gradient(160deg, rgba(46, 16, 86, 0.9), rgba(20, 6, 40, 0.95));
-      border: 1.5px solid rgba(192, 132, 252, 0.55); border-radius: 18px; padding: 14px 10px;
-      text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-      box-shadow: 0 0 18px rgba(192, 132, 252, 0.18);
-    }
-    .gem-3d-wrap { width: 78px; height: 78px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.6)); }
-    .gem-name { font-family: 'Cinzel', serif; font-size: 14px; font-weight: 700; color: #ffffff; margin-bottom: 4px; }
-    .gem-price { font-size: 15px; font-weight: 700; color: var(--gold-light); }
-    .gem-cycle { font-size: 11px; color: var(--lila-glow); margin-bottom: 10px; }
-    .btn-ver {
-      width: 100%; padding: 9px 8px; border-radius: 12px; border: 1px solid var(--gold-main);
-      background: linear-gradient(90deg, #6b21a8, #9333ea); color: #ffffff; font-weight: 700; font-size: 12px; cursor: pointer;
-    }
-    .modal-overlay {
-      display: none; position: fixed; inset: 0; background: rgba(8, 2, 16, 0.85);
-      backdrop-filter: blur(6px); z-index: 999; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-overlay.active { display: flex; }
-    .modal-box {
-      background: linear-gradient(160deg, #270b4b, #120424); border: 2px solid var(--gold-main); border-radius: 22px;
-      width: 100%; max-width: 400px; padding: 20px 18px; box-shadow: 0 0 35px rgba(232, 121, 249, 0.4); text-align: center;
-    }
-    .modal-gem-big { width: 110px; height: 110px; margin: 0 auto 10px; }
-    .modal-title { font-family: 'Cinzel', serif; font-size: 22px; color: var(--gold-light); margin-bottom: 12px; }
-    .modal-specs {
-      background: rgba(14, 4, 26, 0.7); border: 1px solid rgba(192, 132, 252, 0.35); border-radius: 14px;
-      padding: 12px; text-align: left; display: flex; flex-direction: column; gap: 8px; font-size: 13px; margin-bottom: 16px;
-    }
-    .spec-row { display: flex; justify-content: space-between; border-bottom: 1px solid rgba(255, 255, 255, 0.08); padding-bottom: 6px; }
-    .spec-row:last-child { border-bottom: none; padding-bottom: 0; }
-    .spec-label { color: var(--text-muted); }
-    .spec-val { font-weight: 700; color: #ffffff; }
-    .spec-gold { color: var(--gold-light); }
-    .spec-lila { color: var(--lila-bright); }
-    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .btn-buy { background: linear-gradient(135deg, #d4af37, #eab308); color: #140526; border: none; border-radius: 12px; padding: 12px; font-weight: 800; font-size: 14px; cursor: pointer; }
-    .btn-close { background: rgba(255, 255, 255, 0.12); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 12px; padding: 12px; font-weight: 700; font-size: 14px; cursor: pointer; }
+.col-item { background: rgba(14, 4, 26, 0.75); border: 1px solid rgba(212, 175, 55, 0.4); border-radius: 12px; padding: 10px; margin-bottom: 10px; text-align: left; font-size: 12px; }
+    .bar-bg { background: rgba(255,255,255,0.12); height: 8px; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .bar-fill { background: linear-gradient(90deg, #c084fc, #fde047); height: 100%; }
   </style>
 </head>
 <body>
@@ -105,25 +13,25 @@
 
   <section class="balance-panel">
     <div class="balance-item">
-      <div class="balance-label">Saldo Virtual</div>
-      <div class="balance-value">${{ "{:,.0f}".format(saldo_virtual|default(0)).replace(",", ".") }}</div>
+      <div class="balance-label">Saldo Disponible</div>
+      <div class="balance-value" id="saldoDisplay">${{ saldo|default("0") }}</div>
     </div>
     <div class="balance-item">
-      <div class="balance-label">Saldo Retirable</div>
-      <div class="balance-value">${{ "{:,.0f}".format(saldo_retirable|default(0)).replace(",", ".") }}</div>
+      <div class="balance-label">Usuario ID</div>
+      <div class="balance-value">#{{ uid|default("1") }}</div>
     </div>
   </section>
 
   <nav class="actions-grid">
-    <a href="/recargar" class="action-card"><span class="action-icon">💳</span><span>Recargar</span></a>
-    <a href="/retirar" class="action-card"><span class="action-icon">🏦</span><span>Retirar</span></a>
+    <a href="/recarga" class="action-card"><span class="action-icon">💳</span><span>Recargar</span></a>
+    <a href="/retiro-demo" class="action-card"><span class="action-icon">🏦</span><span>Retirar</span></a>
     <a href="/checkin" class="action-card"><span class="action-icon">✨</span><span>Check-in Diario</span></a>
-    <a href="/coleccion" class="action-card"><span class="action-icon">👑</span><span>Mi Colección</span></a>
+    <button type="button" class="action-card" onclick="abrirColeccion()"><span class="action-icon">👑</span><span>Mi Colección</span></button>
   </nav>
 
   <section class="social-grid">
-    <a href="https://whatsapp.com{{ request.url_root }}" target="_blank" class="social-card btn-wa"><span>📲</span><span>Invitar WhatsApp</span></a>
-    <a href="#" onclick="alert('Soporte Telegram en configuración'); return false;" class="social-card btn-tg"><span>✈️</span><span>Soporte Telegram</span></a>
+    <a href="https://whatsapp.com{{ ('Sumate a LUXORA 2027 con mi enlace: ' ~ request.url_root ~ 'registro?ref=' ~ uid)|urlencode }}" target="_blank" class="social-card btn-wa"><span>📲</span><span>Invitar WhatsApp</span></a>
+    <a href="https://t.me" target="_blank" class="social-card btn-tg"><span>✈️</span><span>Soporte Telegram</span></a>
   </section>
 
   <section class="catalog-section">
@@ -131,86 +39,10 @@
     <div class="gems-grid" id="gemsGrid"></div>
   </section>
 </div>
+
 <div class="modal-overlay" id="productModal">
   <div class="modal-box">
     <div class="modal-gem-big" id="modalGemSvg"></div>
     <h3 class="modal-title" id="modalName">Joya</h3>
     <div class="modal-specs">
       <div class="spec-row"><span class="spec-label">Valor virtual:</span><span class="spec-val spec-gold" id="modalPrice">$0</span></div>
-      <div class="spec-row"><span class="spec-label">Recompensa virtual diaria:</span><span class="spec-val" id="modalDaily">$0</span></div>
-      <div class="spec-row"><span class="spec-label">Duración del ciclo:</span><span class="spec-val" id="modalCycle">0 días</span></div>
-      <div class="spec-row"><span class="spec-label">Integrantes activos requeridos:</span><span class="spec-val spec-lila" id="modalActive">0</span></div>
-      <div class="spec-row"><span class="spec-label">Retorno virtual total:</span><span class="spec-val spec-gold" id="modalTotal">$0</span></div>
-      <div class="spec-row"><span class="spec-label">Cantidad máx. de alquileres:</span><span class="spec-val" id="modalMax">1</span></div>
-    </div>
-    <form id="buyForm" method="POST" action="/comprar">
-      <input type="hidden" name="joya" id="modalInputJoya" value="" />
-      <div class="modal-actions">
-        <button type="submit" class="btn-buy">Adquirir</button>
-        <button type="button" class="btn-close" onclick="cerrarModal()">Cerrar</button>
-      </div>
-    </form>
-  </div>
-</div>
-
-<script>
-  const joyasCatalogo = [
-    { nombre: "Amatista", precio: 10000, ciclo: 5, activos: 0, diaria: 3800, max: 1, c1: "#e879f9", c2: "#7e22ce", c3: "#3b0764" },
-    { nombre: "Rubí", precio: 20000, ciclo: 5, activos: 2, diaria: 7200, max: 1, c1: "#fda4af", c2: "#e11d48", c3: "#4c0519" },
-    { nombre: "Esmeralda", precio: 30000, ciclo: 10, activos: 4, diaria: 5400, max: 1, c1: "#6ee7b7", c2: "#059669", c3: "#022c22" },
-    { nombre: "Zafiro", precio: 50000, ciclo: 10, activos: 6, diaria: 9000, max: 1, c1: "#93c5fd", c2: "#2563eb", c3: "#172554" },
-    { nombre: "Topacio", precio: 80000, ciclo: 10, activos: 8, diaria: 14400, max: 1, c1: "#fde047", c2: "#d97706", c3: "#451a03" },
-    { nombre: "Aguamarina", precio: 120000, ciclo: 15, activos: 10, diaria: 14400, max: 1, c1: "#a5f3fc", c2: "#06b6d4", c3: "#083344" },
-    { nombre: "Granate", precio: 150000, ciclo: 15, activos: 12, diaria: 18000, max: 1, c1: "#fca5a5", c2: "#991b1b", c3: "#450a0a" },
-    { nombre: "Ópalo", precio: 180000, ciclo: 20, activos: 15, diaria: 16200, max: 1, c1: "#f5d0fe", c2: "#cbd5e1", c3: "#475569" },
-    { nombre: "Turmalina", precio: 220000, ciclo: 20, activos: 15, diaria: 19800, max: 1, c1: "#f9a8d4", c2: "#db2777", c3: "#500724" },
-    { nombre: "Tanzanita", precio: 250000, ciclo: 30, activos: 15, diaria: 15000, max: 1, c1: "#c4b5fd", c2: "#4f46e5", c3: "#1e1b4b" },
-    { nombre: "Diamante blanco", precio: 300000, ciclo: 30, activos: 16, diaria: 18000, max: 1, c1: "#ffffff", c2: "#e2e8f0", c3: "#64748b" },
-    { nombre: "Diamante rosa", precio: 350000, ciclo: 40, activos: 20, diaria: 16500, max: 1, c1: "#fbcfe8", c2: "#f43f5e", c3: "#881337" },
-    { nombre: "Diamante azul", precio: 400000, ciclo: 50, activos: 20, diaria: 16000, max: 1, c1: "#bae6fd", c2: "#0284c7", c3: "#0c4a6e" },
-    { nombre: "Diamante negro", precio: 500000, ciclo: 50, activos: 25, diaria: 20000, max: 1, c1: "#94a3b8", c2: "#1e293b", c3: "#020617" },
-    { nombre: "Diamante dorado", precio: 600000, ciclo: 70, activos: 30, diaria: 23000, max: 1, c1: "#fef08a", c2: "#eab308", c3: "#713f12" }
-  ];
-  function crearGemaSVG(c1, c2, c3, id) {
-    return `
-      <svg viewBox="0 0 120 120" width="100%" height="100%">
-        <defs>
-          <linearGradient id="gradTop_${id}" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="${c1}" /><stop offset="100%" stop-color="${c2}" /></linearGradient>
-          <linearGradient id="gradBot_${id}" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="${c2}" /><stop offset="100%" stop-color="${c3}" /></linearGradient>
-        </defs>
-        <polygon points="35,20 85,20 108,46 12,46" fill="url(#gradTop_${id})" stroke="${c1}" stroke-width="1.2"/>
-        <polygon points="42,26 78,26 90,46 30,46" fill="${c1}" opacity="0.55"/>
-        <polygon points="12,46 108,46 60,106" fill="url(#gradBot_${id})" stroke="${c2}" stroke-width="1.2"/>
-        <polygon points="30,46 90,46 60,106" fill="${c2}" opacity="0.45"/>
-        <circle cx="38" cy="30" r="3.5" fill="#ffffff" opacity="0.9"/>
-      </svg>`;
-  }
-
-  function formatoMoneda(num) { return "$" + Number(num).toLocaleString("es-AR"); }
-
-  const grid = document.getElementById("gemsGrid");
-  joyasCatalogo.forEach((joya, idx) => {
-    const card = document.createElement("div");
-    card.className = "gem-card";
-    card.innerHTML = `<div class="gem-3d-wrap">${crearGemaSVG(joya.c1, joya.c2, joya.c3, idx)}</div><div class="gem-name">${joya.nombre}</div><div class="gem-price">${formatoMoneda(joya.precio)}</div><div class="gem-cycle">Ciclo: ${joya.ciclo} días</div><button type="button" class="btn-ver" onclick="abrirModal(${idx})">Ver producto</button>`;
-    grid.appendChild(card);
-  });
-
-  function abrirModal(idx) {
-    const j = joyasCatalogo[idx];
-    document.getElementById("modalGemSvg").innerHTML = crearGemaSVG(j.c1, j.c2, j.c3, "modal_" + idx);
-    document.getElementById("modalName").textContent = j.nombre;
-    document.getElementById("modalPrice").textContent = formatoMoneda(j.precio);
-    document.getElementById("modalDaily").textContent = formatoMoneda(j.diaria);
-    document.getElementById("modalCycle").textContent = j.ciclo + " días";
-    document.getElementById("modalActive").textContent = j.activos + (j.activos === 1 ? " integrante activo" : " integrantes activos");
-    document.getElementById("modalTotal").textContent = formatoMoneda(j.diaria * j.ciclo);
-    document.getElementById("modalMax").textContent = j.max;
-    document.getElementById("modalInputJoya").value = j.nombre;
-    document.getElementById("productModal").classList.add("active");
-  }
-
-  function cerrarModal() { document.getElementById("productModal").classList.remove("active"); }
-</script>
-</body>
-</html>

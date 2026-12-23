@@ -224,7 +224,7 @@ def api_sorteos_demo(tablero):
                     return jsonify({"error": "Número ocupado"}), 400
         filas = db.execute("SELECT numero, estado FROM sorteos_demo WHERE tablero = ?", (tablero,)).fetchall()
     return jsonify({"ocupados": [f["numero"] for f in filas], "estados": {str(f["numero"]): f["estado"] for f in filas}})
-    @app.route("/recarga", methods=["GET", "POST"])
+@app.route("/recarga", methods=["GET", "POST"])
 def recarga():
     u = usuario_actual()
     if not u:
@@ -278,7 +278,7 @@ def checkin():
     <body><div class="card"><h2>Check-in Diario</h2><p>Recompensa diaria: <b>${premio}</b></p><p style="color:#4ade80">{msg}</p>
     <form method="post"><button type="submit" {'disabled' if ya_cobro else ''}>{'Ya cobrado hoy' if ya_cobro else f'Reclamar ${premio} ahora'}</button></form>
     <a href="/principal">Volver al inicio</a></div></body></html>"""
-    @app.route("/retiro-demo", methods=["GET", "POST"])
+@app.route("/retiro-demo", methods=["GET", "POST"])
 def retiro_demo():
     u = usuario_actual()
     if not u:
@@ -329,7 +329,7 @@ def bono():
     <body><div class="card"><h2>Canjear Bono</h2><p style="color:#4ade80">{msg}</p>
     <form method="post"><input name="codigo" placeholder="Ingresá tu código de regalo" required><button type="submit">Canjear</button></form>
     <a href="/principal">← Volver al inicio</a></div></body></html>"""
-    @app.route("/historial")
+@app.route("/historial")
 def historial():
     u = usuario_actual()
     if not u:
@@ -377,7 +377,7 @@ def recuperar():
     <body><div class="card"><h2>🔑 Recuperar Contraseña</h2><p style="color:#fbbf24">{mensaje}</p>
     <form method="post"><input name="celular" placeholder="Tu celular" required><input name="codigo" placeholder="Código de recuperación" required>
     <input name="clave" type="password" placeholder="Nueva contraseña" required><bu
-    @app.route("/admin", methods=["GET", "POST"])
+@app.route("/admin", methods=["GET", "POST"])
 def admin():
     if request.method == "POST" and request.form.get("clave_admin"):
         if request.form.get("clave_admin") == ADMIN_CLAVE:

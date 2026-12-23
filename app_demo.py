@@ -392,7 +392,7 @@ def admin():
         if request.method == "POST":
             accion = request.form.get("accion")
             if accion == "cuenta":
-                db.execute("UPDATE config_pago SET alias = ?, cbu = ?, titular = ? WHERE id = 1", (request.form.get("alias", ""), request.form.get("cbu", ""), request.form.get("titular", "")))
+                db.execute("INSERT
                 msg = "Datos de pago actualizados."
             elif accion == "acreditar":
                 uid = int(request.form.get("uid", 0))

@@ -68,60 +68,71 @@ def init_db():
             fecha TEXT DEFAULT CURRENT_TIMESTAMP
         );
         CREATE TABLE IF NOT EXISTS config_pago (
-            id INTEGER PRIMARY KEY CHECK (id = 1),
-            alias TEXT DEFAULT 'luxora.pagos.mp',
-            cbu TEXT DEFAULT '0000003100099988877766',
-            titular TEXT DEFAULT 'Luxora Oficial'
-        );
-        INSERT OR IGNORE INTO config_pago (id, alias, cbu, titular)
-        VALUES (1, 'luxora.pagos.mp', '0000003100099988877766', 'Luxora Oficial');
-
-        CREATE TABLE IF NOT EXISTS sorteos_demo (
-            tablero INTEGER,
-            numero INTEGER,
-            usuario_id INTEGER,
-            estado TEXT DEFAULT 'pendiente',
-            PRIMARY KEY (tablero, numero)
-        );
-        CREATE TABLE IF NOT EXISTS recuperacion (
-            celular TEXT PRIMARY KEY,
-            codigo_hash TEXT,
-            vence REAL
-        );
-        """)
-        for col, tipo in [("saldo", "REAL DEFAULT 0"), ("ultimo_checkin", "TEXT DEFAULT ''"), ("nombre", "TEXT DEFAULT ''")]:
-            try:
-                db.execute(f"ALTER TABLE usuarios ADD COLUMN {col} {tipo}")
-            except sqlite3.OperationalError:
-                pass
-
-init_db()
-
-def acreditar_ganancias_pendientes(db, uid):
-    ahora = int(time.time())
-    filas = db.execute("SELECT * FROM compras_joyas WHERE usuario_id = ?", (uid,)).fetchall()
-    total_ganado = 0
-    for f in filas:
-        if f["dias_cobrados"] >= f["dias"]:
-            continue
-        base_ts = f["ultimo_pago_ts"] or f["creado_ts"] or ahora
-        dias_transcurridos = (ahora - base_ts) // 86400
-        if dias_transcurridos > 0:
-            a_cobrar = min(dias_transcurridos, f["dias"] - f["dias_cobrados"])
-            monto = a_cobrar * f["diario"]
-            nuevo_ts = base_ts + a_cobrar * 86400
-            db.execute("UPDATE compras_joyas SET dias_cobrados = dias_cobrados + ?, ultimo_pago_ts = ? WHERE id = ?", (a_cobrar, nuevo_ts, f["id"]))
-            db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Ganancia diaria', ?, 'Aprobado', ?)", (uid, monto, f["joya"]))
-            total_ganado += monto
-    if total_ganado > 0:
-        db.execute("UPDATE usuarios SET saldo = saldo + ? WHERE id = ?", (total_ganado, uid))
-
-def usuario_actual():
-    uid = session.get("uid")
-    if not uid:
-        return None
-    with get_db() as db:
-        acreditar_ganancias_pendientes(db, uid)
+            return render_template_string("""<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LUXORA 2027 - Acceso</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; justify-content: center; align-items: center; background: #120b1f; color: #fff; font-family: Arial, sans-serif; padding: 20px; }
+  .box { width: 100%; max-width: 380px; text-align: center; }
+  .gem { width: 72px; height: 72px; margin: 0 auto 12px; display: block; }
+  .title { margin: 0; font-size: 32px; letter-spacing: 6px; color: #e5c158; font-weight: bold; }
+  .year { margin: 4px 0 10px; font-size: 16px; letter-spacing: 6px; color: #e5c158; }
+  .sub { margin: 0 0 26px; font-size: 15px; color: #e9d8fd; }
+  .lbl { display: block; text-align: left; font-size: 14px; color: #f3e8ff; margin: 14px 0 6px; }
+  .campo { position: relative; }
+  .campo input { width: 100%; padding: 14px 16px; border-radius: 12px; background: #241738; color: #fff; border: 1px solid #4c3275; font-size: 16px; outline: none; }
+  .campo input::placeholder { color: #a78bfa; }
+  .campo input:focus { border-color: #d4af37; }
+  .con-ojo { padding-right: 48px !important; }
+  .ojo { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); background: none; border: 0; color: #c4b5fd; padding: 8px; cursor: pointer; display: flex; align-items: center; }
+  .btn { width: 100%; padding: 15px; margin-top: 22px; border: 0; border-radius: 12px; background: linear-gradient(135deg, #7c3aed, #6d28d9); color: #fff; font-size: 16px; font-weight: bold; letter-spacing: 1px; cursor: pointer; }
+  .forgot { display: inline-block; margin-top: 18px; color: #fff; font-size: 15px; text-decoration: none; }
+  hr { border: 0; border-top: 1px solid #352254; margin: 22px 0; }
+  .crear { background: none; border: 0; color: #e5c158; font-size: 16px; font-weight: bold; cursor: pointer; padding: 6px 12px; }
+  .err { color: #fda4af; font-size: 14px; font-weight: bold; margin: 0 0 12px; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <svg class="gem" viewBox="0 0 100 100">
+      <polygon points="28,15 72,15 92,38 50,88 8,38" fill="#6d28d9" stroke="#e5c158" stroke-width="4"/>
+      <polygon points="28,15 50,38 8,38" fill="#8b5cf6" stroke="#e5c158" stroke-width="2"/>
+      <polygon points="72,15 92,38 50,38" fill="#5b21b6" stroke="#e5c158" stroke-width="2"/>
+      <polygon points="28,15 72,15 50,38" fill="#a78bfa" stroke="#e5c158" stroke-width="2"/>
+      <polygon points="8,38 50,38 50,88" fill="#7c3aed" stroke="#e5c158" stroke-width="2"/>
+      <polygon points="92,38 50,38 50,88" fill="#4c1d95" stroke="#e5c158" stroke-width="2"/>
+    </svg>
+    <div class="title">LUXORA</div>
+    <div class="year">2027</div>
+    <p class="sub">Bienvenida a Luxora</p>
+    {% if mensaje %}<p class="err">{{ mensaje }}</p>{% endif %}
+    <form method="post">
+      <label class="lbl">Número de celular</label>
+      <div class="campo">
+        <input name="celular" placeholder="Ingresá tu número" required>
+      </div>
+      <label class="lbl">Contraseña</label>
+      <div class="campo">
+        <input id="cIng" class="con-ojo" name="clave" type="password" placeholder="••••••••" required>
+        <button type="button" class="ojo" onclick="const c=document.getElementById('cIng');c.type=c.type==='password'?'text':'password'">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M2 12 Q12 -2 22 12 Q12 26 2 12Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+      <button type="submit" name="accion" value="ingreso" class="btn">INICIAR SESIÓN</button>
+      <a class="forgot" href="/recuperar">¿Olvidaste tu contraseña?</a>
+      <hr>
+      <button type="submit" name="accion" value="registro" class="crear">Crear cuenta</button>
+    </form>
+  </div>
+</body>
+</html>""", mensaje=mensaje)
         return db.execute("SELECT * FROM usuarios WHERE id = ?", (uid,)).fetchone()
 @app.route("/")
 def inicio():

@@ -426,7 +426,7 @@ def admin():
     <input name="uid" type="number" placeholder="ID del usuario (ej: 1)" required><input name="monto" type="number" placeholder="Monto a acreditar" required>
     <button type="submit">Acreditar saldo</button></form></div>
     <div class="box"><h3> Retiros Pendientes</h3>{lista_r}</div>
-    <div class="box"><h3> Últimos Usuarios</h3><ul>{lista_u}</ul></div></body></html>""" 
+    <div class="box"><h3> Últimos Usuarios</h3><ul>{lista_u}</ul></div></body></html>"""
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))

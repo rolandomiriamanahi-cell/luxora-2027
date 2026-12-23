@@ -156,7 +156,18 @@ def registro():
     <div class="links"><a href="/acceso">Volver a iniciar sesión</a></div></div>
     <script>function ver(id){{const i=document.getElementById(id);i.type=i.type==='password'?'text':'password';}}</script></body></html>"""
 
-@app.route("/salir", methods=["POST", "GE
+@app.route("/salir", methods=["POST", "GET"])
+def salir():
+    session.clear()
+    return redirect(url_for("acceso"))
+
+@app.route("/principal")
+def principal():
+    u = usuario_actual()
+    if not u:
+        return redirect(url_for("acceso"))
+    saldo_txt = f"{int(u['saldo']):,}".replace(",", ".")
+    return render_template("principal.html", uid=u["id"], saldo=saldo_txt, usuario=u)
 @app.route("/api/adquirir", methods=["POST"])
 def api_adquirir():
     u = usuario_actual()

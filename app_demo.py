@@ -97,7 +97,7 @@ def usuario_actual():
         return None
     with get_db() as db:
         return db.execute("SELECT * FROM usuarios WHERE id = ?", (uid,)).fetchone()
-      @app.route("/")
+@app.route("/")
 def inicio():
     if "uid" in session:
         return redirect(url_for("principal"))

@@ -410,5 +410,15 @@ def admin():
     <body><h2>👑 Panel Administrador LUXORA</h2><p style="color:#4ade80">{msg}</p>
     <div class="box"><h3>💳 Datos de Cobro (Recargas)</h3><form method="post"><input type="hidden" name="accion" value="cuenta">
     <input name="alias" value="{cuenta['alias']}" placeholder="Alias"><input name="cbu" value="{cuenta['cbu']}" placeholder="CBU / CVU">
-    <input name="titular" value="{cuenta['titular']}" placeholder="Titular"><button type="submit">Guardar
+    <input name="titular" value="{cuenta['titular']}" placeholder="Titular"><button type="submit"><input name="titular" value="{cuenta['titular']}" placeholder="Titular"><button type="submit">Guardar datos</button></form></div>
+    <div class="box"><h3>➕ Acreditar Saldo / Recarga a Usuario</h3><form method="post"><input type="hidden" name="accion" value="acreditar">
+    <input name="uid" type="number" placeholder="ID del usuario (ej: 1)" required><input name="monto" type="number" placeholder="Monto a acreditar" required>
+    <button type="submit">Acreditar saldo</button></form></div>
+    <div class="box"><h3>💸 Retiros Pendientes</h3>{lista_r}</div>
+    <div class="box"><h3>👥 Últimos Usuarios</h3><ul>{lista_u}</ul></div></body></html>"""
+
+if __name__ == "__main__":
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
+    
     

@@ -419,14 +419,14 @@ def admin():
     return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin LUXORA</title>
     <style>body{{background:#120621;color:#fff;font-family:Arial;padding:16px}}.box{{background:#240e3d;border:1px solid #d4af37;border-radius:14px;padding:16px;margin-bottom:16px}}input,button{{padding:10px;margin:5px 0;border-radius:8px;width:100%;box-sizing:border-box}}button{{background:#d4af37;color:#120621;font-weight:bold;border:0}}</style></head>
     <body><h2> Panel Administrador LUXORA</h2><p style="color:#4ade80">{msg}</p>
-    <div class="box"><h3>💳 Datos de Cobro (Recargas)</h3><form method="post"><input type="hidden" name="accion" value="cuenta">
+    <div class="box"><h3> Datos de Cobro (Recargas)</h3><form method="post"><input type="hidden" name="accion" value="cuenta">
     <input name="alias" value="{cuenta['alias']}" placeholder="Alias"><input name="cbu" value="{cuenta['cbu']}" placeholder="CBU / CVU">
     <input name="titular" value="{cuenta['titular']}" placeholder="Titular"><button type="submit"><input name="titular" value="{cuenta['titular']}" placeholder="Titular"><button type="submit">Guardar datos</button></form></div>
-    <div class="box"><h3>➕ Acreditar Saldo / Recarga a Usuario</h3><form method="post"><input type="hidden" name="accion" value="acreditar">
+    <div class="box"><h3> Acreditar Saldo / Recarga a Usuario</h3><form method="post"><input type="hidden" name="accion" value="acreditar">
     <input name="uid" type="number" placeholder="ID del usuario (ej: 1)" required><input name="monto" type="number" placeholder="Monto a acreditar" required>
     <button type="submit">Acreditar saldo</button></form></div>
-    <div class="box"><h3>💸 Retiros Pendientes</h3>{lista_r}</div>
-    <div class="box"><h3>👥 Últimos Usuarios</h3><ul>{lista_u}</ul></div></body></html>"""
+    <div class="box"><h3> Retiros Pendientes</h3>{lista_r}</div>
+    <div class="box"><h3> Últimos Usuarios</h3><ul>{lista_u}</ul></div></body></html>"""
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))

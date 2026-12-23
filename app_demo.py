@@ -410,49 +410,112 @@ def admin():
                     msg = f"Se acreditaron ${int(monto):,} al usuario #{uid}."
             elif accion == "recarga_ok":
                 mid = int(request.form.get("mid", 0))
-                mov = db.execute("SELECT usuario_id, monto FROM movimientos WHERE id = ? AND estado = 'En revisión'", (mid,)).fetchone()
+                q = "SELECT usuario_id, monto FROM movimientos WHERE id=? AND estado='En revisión'"
+                mov = db.execute(q, (mid,)).fetchone()
                 if mov:
-                    db.execute("UPDATE usuarios SET saldo = saldo + ? WHERE id = ?", (mov["monto"], mov["usuario_id"]))
-                    db.execute("UPDATE movimientos SET estado = 'Aprobado' WHERE id = ?", (mid,))
-                    msg = f"Recarga de ${int(mov['monto']):,} aprobada."
+                    db.execute("UPDATE usuarios SET saldo=saldo+? WHERE id=?", (mov["monto"], mov["usuario_id"]))
+                    db.execute("UPDATE movimientos SET estado='Aprobado' WHERE id=?", (mid,))
+                    msg = f"Recarga aprobada: ${int(mov['monto']):,}"
             elif accion == "recarga_no":
                 mid = int(request.form.get("mid", 0))
-                db.execute("UPDATE movimientos SET estado = 'Rechazado' WHERE id = ?", (mid,))
+                db.execute("UPDATE movimientos SET estado='Rechazado' WHERE id=?", (mid,))
                 msg = "Recarga rechazada."
             elif accion == "sorteo_ok":
                 sid = int(request.form.get("sid", 0))
-                db.execute("UPDATE sorteos_demo SET estado = 'aprobado' WHERE id = ?", (sid,))
-                msg = "Número de sorteo aprobado."
+                db.execute("UPDATE sorteos_demo SET estado='aprobado' WHERE id=?", (sid,))
+                msg = "Número aprobado."
             elif accion == "sorteo_no":
                 sid = int(request.form.get("sid", 0))
-                db.execute("DELETE FROM sorteos_demo WHERE id = ?", (sid,))
+                db.execute("DELETE FROM sorteos_demo WHERE id=?", (sid,))
                 msg = "Número liberado."
             elif accion == "retiro_ok":
                 mid = int(request.form.get("mid", 0))
-                db.execute("UPDATE movimientos SET estado = 'Aprobado' WHERE id = ?", (mid,))
-                msg = "Retiro marcado como aprobado."
-        cuenta = db.execute("SELECT * FROM config_pago WHERE id = 1").fetchone()
-        usuarios = db.execute("SELECT id, celular, nombre, saldo FROM usuarios ORDER BY id DESC LIMIT 30").fetchall()
-        recargas = db.execute("SELECT m.id, m.usuario_id, m.monto, u.celular FROM movimientos m LEFT JOIN usuarios u ON u.id = m.usuario_id WHERE m.tipo = 'Recarga' AND m.estado = 'En revisión' ORDER BY m.id DESC").fetchall()
-        sorteos = db.execute("SELECT s.id, s.tablero, s.numero, s.usuario_id, u.celular FROM sorteos_demo s LEFT JOIN usuarios u ON u.id = s.usuario_id WHERE s.estado = 'pendiente' ORDER BY s.id DESC").fetchall()
-        retiros = db.execute("SELECT * FROM movimientos WHERE tipo = 'Retiro' AND estado = 'En revisión' ORDER BY id DESC").fetchall()
+                db.execute("UPDATE movimientos SET estado='Aprobado' WHERE id=?", (mid,))
+                msg = "Retiro aprobado."
 
-        lista_u = "".join(f"<li>#{u['id']} - {u['celular']} - Saldo: <b>${int(u['saldo']):,}</b></li>" for u in usuarios) or "<li>Sin usuarios</li>"
-        lista_rec = "".join(
-            f"<div style='border:1px solid #555;padding:8px;margin:6px 0'>Usuario #{r['usuario_id']} ({r['celular']}) - <b>${int(r['monto']):,}</b>"
-            f"<form method='post' style='margin-top:6px'><input type='hidden' name='accion' value='recarga_ok'><input type='hidden' name='mid' value='{r['id']}'><button type='submit'>Aprobar recarga</button></form>"
-            f"<form method='post' style='margin-top:4px'><input type='hidden' name='accion' value='recarga_no'><input type='hidden' name='mid' value='{r['id']}'><button type='submit' style='background:#b91c1c;color:#fff'>Rechazar</button></form></div>"
-            for r in recargas
-        ) or "<p>No hay recargas pendientes.</p>"
-        lista_sor = "".join(
-            f"<div style='border:1px solid #555;padding:8px;margin:6px 0'>Tablero #{s['tablero']} - Número <b>{s['numero']}</b> - Usuario #{s['usuario_id']} ({s['celular']})"
-            f"<form method='post' style='margin-top:6px'><input type='hidden' name='accion' value='sorteo_ok'><input type='hidden' name='sid' value='{s['id']}'><button type='submit'>Aprobar número</button></form>"
-            f"<form method='post' style='margin-top:4px'><input type='hidden' name='accion' value='sorteo_no'><input type='hidden' name='sid' value='{s['id']}'><button type='submit' style='background:#b91c1c;color:#fff'>Rechazar</button></form></div>"
-            for s in sorteos
-        ) or "<p>No hay números pendientes.</p>"
-        lista_r = "".join(
-            f"<div style='border:1px solid #555;padding:8px;margin:6px 0'>Usuario #{r['usuario_id']} - ${abs(int(r['monto'])):,} - {r['detalle']}"
-            f"<form method='post' style='ma
-    
-    
+        cuenta = db.execute("SELECT * FROM config_pago WHERE id=1").fetchone()
+        usuarios = db.execute("SELECT id, celular, saldo FROM usuarios ORDER BY id DESC LIMIT 30").fetchall()
+        recargas = db.execute(
+            "SELECT m.id, m.usuario_id, m.monto, u.celular FROM movimientos m "
+            "LEFT JOIN usuarios u ON u.id=m.usuario_id "
+            "WHERE m.tipo='Recarga' AND m.estado='En revisión' ORDER BY m.id DESC"
+        ).fetchall()
+        sorteos = db.execute(
+            "SELECT s.id, s.tablero, s.numero, s.usuario_id, u.celular FROM sorteos_demo s "
+            "LEFT JOIN usuarios u ON u.id=s.usuario_id "
+            "WHERE s.estado='pendiente' ORDER BY s.id DESC"
+        ).fetchall()
+        retiros = db.execute(
+            "SELECT * FROM movimientos WHERE tipo='Retiro' AND estado='En revisión' ORDER BY id DESC"
+        ).fetchall()
+
+        lista_u = ""
+        for u in usuarios:
+            lista_u += f"<li>#{u['id']} - {u['celular']} - <b>${int(u['saldo']):,}</b></li>"
+        if not lista_u:
+            lista_u = "<li>Sin usuarios</li>"
+
+        lista_rec = ""
+        for r in recargas:
+            lista_rec += f"<div class='item'>Usuario #{r['usuario_id']} ({r['celular']}) - <b>${int(r['monto']):,}</b>"
+            lista_rec += f"<form method='post'><input type='hidden' name='accion' value='recarga_ok'>"
+            lista_rec += f"<input type='hidden' name='mid' value='{r['id']}'>"
+            lista_rec += "<button type='submit'>Aprobar recarga</button></form>"
+            lista_rec += f"<form method='post'><input type='hidden' name='accion' value='recarga_no'>"
+            lista_rec += f"<input type='hidden' name='mid' value='{r['id']}'>"
+            lista_rec += "<button type='submit' class='red'>Rechazar</button></form></div>"
+        if not lista_rec:
+            lista_rec = "<p>No hay recargas pendientes.</p>"
+
+        lista_sor = ""
+        for s in sorteos:
+            lista_sor += f"<div class='item'>Tablero #{s['tablero']} - N° <b>{s['numero']}</b> - Usuario #{s['usuario_id']} ({s['celular']})"
+            lista_sor += f"<form method='post'><input type='hidden' name='accion' value='sorteo_ok'>"
+            lista_sor += f"<input type='hidden' name='sid' value='{s['id']}'>"
+            lista_sor += "<button type='submit'>Aprobar número</button></form>"
+            lista_sor += f"<form method='post'><input type='hidden' name='accion' value='sorteo_no'>"
+            lista_sor += f"<input type='hidden' name='sid' value='{s['id']}'>"
+            lista_sor += "<button type='submit' class='red'>Rechazar</button></form></div>"
+        if not lista_sor:
+            lista_sor = "<p>No hay números pendientes.</p>"
+
+        lista_r = ""
+        for r in retiros:
+            lista_r += f"<div class='item'>Usuario #{r['usuario_id']} - ${abs(int(r['monto'])):,} - {r['detalle']}"
+            lista_r += f"<form method='post'><input type='hidden' name='accion' value='retiro_ok'>"
+            lista_r += f"<input type='hidden' name='mid' value='{r['id']}'>"
+            lista_r += "<button type='submit'>Aprobar retiro</button></form></div>"
+        if not lista_r:
+            lista_r = "<p>No hay retiros pendientes.</p>"
+
+        css = (
+            "body{background:#120621;color:#fff;font-family:sans-serif;padding:16px}"
+            ".box{background:#1f0d36;border:1px solid #d4af37;border-radius:14px;padding:16px;margin-bottom:16px}"
+            ".item{border:1px solid #555;padding:8px;margin:6px 0;border-radius:8px}"
+            "input,button{padding:10px;margin:4px 0;border-radius:8px;width:100%;box-sizing:border-box}"
+            "button{background:#d4af37;color:#120621;font-weight:bold;border:0}"
+            "button.red{background:#b91c1c;color:#fff}"
+        )
+
+        html = f"<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'>"
+        html += "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+        html += f"<title>Admin LUXORA</title><style>{css}</style></head><body>"
+        html += f"<h2>Panel Administrador LUXORA</h2><p style='color:#4ade80'>{msg}</p>"
+        html += "<div class='box'><h3>Datos de Cobro (Recargas)</h3><form method='post'>"
+        html += "<input type='hidden' name='accion' value='cuenta'>"
+        html += f"<input name='alias' value='{cuenta['alias']}' placeholder='Alias'>"
+        html += f"<input name='cbu' value='{cuenta['cbu']}' placeholder='CBU / CVU'>"
+        html += f"<input name='titular' value='{cuenta['titular']}' placeholder='Titular'>"
+        html += "<button type='submit'>Guardar datos</button></form></div>"
+        html += f"<div class='box'><h3>Recargas Pendientes</h3>{lista_rec}</div>"
+        html += f"<div class='box'><h3>Sorteos Pendientes</h3>{lista_sor}</div>"
+        html += "<div class='box'><h3>Acreditar Saldo Manual</h3><form method='post'>"
+        html += "<input type='hidden' name='accion' value='acreditar'>"
+        html += "<input name='uid' type='number' placeholder='ID del usuario (ej: 1)' required>"
+        html += "<input name='monto' type='number' placeholder='Monto a acreditar' required>"
+        html += "<button type='submit'>Acreditar saldo</button></form></div>"
+        html += f"<div class='box'><h3>Retiros Pendientes</h3>{lista_r}</div>"
+        html += f"<div class='box'><h3>Últimos Usuarios</h3><ul>{lista_u}</ul></div>"
+        html += "</body></html>"
+        return html
     

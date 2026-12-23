@@ -385,7 +385,7 @@ def admin():
     if not session.get("es_admin"):
         return """<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin LUXORA</title>
         <style>body{background:#120621;color:#fff;font-family:Arial;display:flex;justify-content:center;align-items:center;height:100vh}form{background:#240e3d;padding:24px;border-radius:16px;border:1px solid #d4af37;text-align:center}input,button{padding:12px;margin:8px 0;width:100%;border-radius:8px;box-sizing:border-box}</style></head>
-        <body><form method="post"><h3>👑 Panel Admin</h3><input name="clave_admin" type="password" placeholder="Clave de administrador"><button type="submit">Entrar</button></form></body></html>"""
+        <body><form method="post"><h3> Panel Admin</h3><input name="clave_admin" type="password" placeholder="Clave de administrador"><button type="submit">Entrar</button></form></body></html>"""
 
     msg = ""
     with get_db() as db:
@@ -418,7 +418,7 @@ def admin():
 
     return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin LUXORA</title>
     <style>body{{background:#120621;color:#fff;font-family:Arial;padding:16px}}.box{{background:#240e3d;border:1px solid #d4af37;border-radius:14px;padding:16px;margin-bottom:16px}}input,button{{padding:10px;margin:5px 0;border-radius:8px;width:100%;box-sizing:border-box}}button{{background:#d4af37;color:#120621;font-weight:bold;border:0}}</style></head>
-    <body><h2>👑 Panel Administrador LUXORA</h2><p style="color:#4ade80">{msg}</p>
+    <body><h2> Panel Administrador LUXORA</h2><p style="color:#4ade80">{msg}</p>
     <div class="box"><h3>💳 Datos de Cobro (Recargas)</h3><form method="post"><input type="hidden" name="accion" value="cuenta">
     <input name="alias" value="{cuenta['alias']}" placeholder="Alias"><input name="cbu" value="{cuenta['cbu']}" placeholder="CBU / CVU">
     <input name="titular" value="{cuenta['titular']}" placeholder="Titular"><button type="submit"><input name="titular" value="{cuenta['titular']}" placeholder="Titular"><button type="submit">Guardar datos</button></form></div>

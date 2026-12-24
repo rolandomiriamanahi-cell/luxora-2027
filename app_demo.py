@@ -294,16 +294,29 @@ def retiro_demo():
         elif not alias:
             msg = "Ingresá tu Alias o CBU."
         else:
+            comision = round(monto * 0.12)
+            neto = round(monto - comision)
+            detalle = f"Alias/CBU: {alias} | Solicitado: ${int(monto):,} | Comisión 12%: -${comision:,} | A recibir: ${neto:,}"
             with get_db() as db:
                 db.execute("UPDATE usuarios SET saldo = saldo - ? WHERE id = ?", (monto, u["id"]))
-                db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Retiro', ?, 'En revisión', ?)", (u["id"], -monto, f"Alias/CBU: {alias}"))
-            msg = "Solicitud de retiro enviada (En revisión)."
+                db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Retiro', ?, 'En revisión', ?)", (u["id"], -monto, detalle))
+            msg = f"Solicitud enviada. A recibir: ${neto:,} (descontado 12% de comisión)."
             u = usuario_actual()
     return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Retiro LUXORA</title>
-    <style>body{{background:#160f23;color:#fff;font-family:Arial;text-align:center;padding:24px}}.card{{background:#281b3e;border:1px solid #8956dc;border-radius:16px;padding:24px;max-width:380px;margin:auto}}input,button{{width:100%;padding:12px;margin:8px 0;border-radius:10px;box-sizing:border-box}}input{{background:#140d21;color:#fff;border:1px solid #69518b}}button{{background:#7650aa;color:#fff;border:0;font-weight:bold}}a{{color:#d9c5ff;display:block;margin-top:16px}}</style></head>
-    <body><div class="card"><h2>Solicitar Retiro</h2><p>Saldo disponible: <b>${int(u['saldo']):,}</b></p><p style="color:#fbbf24">{msg}</p>
-    <form method="post"><input name="monto" type="number" placeholder="Monto a retirar (mín. 2000)" required><input name="alias" placeholder="Tu Alias o CBU/CVU" required>
-    <button type="submit">Confirmar retiro</button></form><a href="/principal">← Volver al inicio</a></div></body></html>"""
+    <style>body{{background:#160f23;color:#fff;font-family:Arial;text-align:center;padding:24px}}.card{{background:#281b3e;border:1px solid #8956dc;border-radius:16px;padding:24px;max-width:380px;margin:auto}}input,button{{width:100%;padding:12px;margin:8px 0;border-radius:10px;box-sizing:border-box}}input{{background:#140d21;color:#fff;border:1px solid #69518b}}button{{background:#7650aa;color:#fff;border:0;font-weight:bold;cursor:pointer}}.resumen{{background:#140d21;border:1px solid #8956dc;border-radius:10px;padding:12px;margin:10px 0;font-size:14px;text-align:left;line-height:1.6}}a{{color:#d9c5ff;display:block;margin-top:16px}}</style></head>
+    <body><div class="card"><h2>Solicitar Retiro</h2>
+    <p>Saldo disponible: <b>${int(u['saldo']):,}</b></p><p style="color:#fbbf24">{msg}</p>
+    <form method="post">
+    <input id="inpMonto" name="monto" type="number" min="2000" placeholder="Monto a retirar (mín. $2.000)" oninput="calcRetiro()" required>
+    <div class="resumen">
+      <div>Monto solicitado: <b id="rSol">$0</b></div>
+      <div>Comisión (12%): <b id="rCom" style="color:#f87171">-$0</b></div>
+      <div style="border-top:1px solid #69518b;margin-top:6px;padding-top:6px;color:#4ade80">Total a recibir: <b id="rNeto">$0</b></div>
+    </div>
+    <input name="alias" placeholder="Tu Alias o CBU/CVU" required>
+    <button type="submit">Confirmar retiro</button>
+    </form><a href="/principal">Volver al inicio</a></div>
+    <script>function calcRetiro(){{const m=Math.max(0,parseFloat(document.getElementById('inpMonto').value)||0);const c=Math.round(m*0.12);const n=Math.max(0,Math.round(m-c));document.getElementById('rSol').innerText='$'+m.toLocaleString('es-AR');document.getElementById('rCom').innerText='-$'+c.toLocaleString('es-AR');document.getElementById('rNeto').innerText='$'+n.toLocaleString('es-AR');}}</script></body></html>"""
 
 @app.route("/bono", methods=["GET", "POST"])
 def bono():

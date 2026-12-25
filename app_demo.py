@@ -7,7 +7,7 @@ from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY", "luxora_2027_clave_super_segura")
-DB_PATH = "/var/data/usuarios-demo
+DB_PATH = "/var/data/usuarios-demo.db
 ADMIN_CLAVE = os.environ.get("ADMIN_CLAVE", "luxora2027")
 
 CATALOGO = [

@@ -445,6 +445,7 @@ def admin():
                 mid = int(request.form.get("mid", 0))
                 db.execute("UPDATE movimientos SET estado='Aprobado' WHERE id=?", (mid,))
                 msg = "Retiro aprobado."
+            return redirect("/admin")
 
         cuenta = db.execute("SELECT * FROM config_pago WHERE id=1").fetchone()
         usuarios = db.execute(
@@ -459,7 +460,7 @@ def admin():
         recargas = db.execute(
             "SELECT m.id, m.usuario_id, m.monto, m.detalle, u.celular FROM movimientos m "
             "LEFT JOIN usuarios u ON u.id=m.usuario_id "
-        "WHERE LOWER(m.tipo)='recarga' AND LOWER(m.estado) LIKE '%revisi%'"
+  "WHERE m.tipo='Recarga' AND m.estado='En revisión'
         ).fetchall()
         historial_movs = db.execute(
             "SELECT m.id, m.usuario_id, m.tipo, m.monto, m.estado, m.detalle, u.celular FROM movimientos m "

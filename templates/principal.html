@@ -204,7 +204,7 @@ async function guardarNumeroDemo(b) {
   const r = await fetch('/api/sorteos-demo/' + (t.dataset.sorteo || '1'), {
     method: 'POST', headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({numero: Number(b.textContent.trim())})
-  });
+  });if (!r.ok) { alert('Error: ' + r.status); return; }
   const d = await r.json();
   if (!r.ok) alert(d.error || 'No se pudo elegir');
   await actualizarDemo(t);

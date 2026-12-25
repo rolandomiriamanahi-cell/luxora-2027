@@ -487,7 +487,8 @@ def admin():
                 f"Recargas: <b>{u['cant_recargas']}</b> (${int(u['total_recargado']):,}) | Compras: <b>{u['cant_compras']}</b></div>"
             )
         if not lista_u:
-            lista_u = "<p>Sin usuarios</p>"
+            lista_rec = ""
+for r in recargas:
             lista_rec = ""
         for r in recargas:
             det = r["detalle"] or "Sin detalle"

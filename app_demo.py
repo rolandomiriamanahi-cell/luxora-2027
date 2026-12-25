@@ -479,11 +479,11 @@ def admin():
         activos_totales = sum(1 for u in usuarios if u["cant_compras"] > 0)
         lista_u = "<input type='text' id='busc' onkeyup='filtrar()' placeholder='Buscar ID o celular...' style='width:100%;padding:8px;margin-bottom:10px;'>"
         for u in usuarios:
-        estado_u = "🟢 ACTIVO" if u["cant_compras"] > 0 else "⚪ INACTIVO"
-        ref = f"#{u['referido_por']}" if ("referido_por" in u.keys() and u["referido_por"]) else "Nadie"
-        invs = [f"#{x['id']} ({x['celular']})" for x in usuarios if "referido_por" in x.keys() and str(x["referido_por"]) == str(u["id"])]
-        lista_invs = ", ".join(invs) if invs else "Sin invitados"
-        lista_u += (
+            estado_u = "🟢 ACTIVO" if u["cant_compras"] > 0 else "⚪ INACTIVO"
+            ref = f"#{u['referido_por']}" if ("referido_por" in u.keys() and u["referido_por"]) else "Nadie"
+            invs = [f"#{x['id']} ({x['celular']})" for x in usuarios if "referido_por" in x.keys() and str(x["referido_por"]) == str(u["id"])]
+            lista_invs = ", ".join(invs) if invs else "Sin invitados"
+            lista_u += (
             f"<div class='item u-card'><b>#{u['id']}</b> - {u['celular']} ({estado_u})<br>"
             f"Saldo: <b>${int(u['saldo']):,}</b> | Invitado por: {ref}<br>"
             f"Recargas: <b>{u['cant_recargas']}</b><br>"

@@ -492,7 +492,7 @@ def admin():
         for r in recargas:
             det = r["detalle"] or "Sin detalle"
             det_html = f"<a href='{det}' target='_blank' style='color:#f3d27a'>Ver comprobante</a>" if str(det).startswith(("http", "/")) else f"<span>{det}</span>"
-            lista_rec += f"<div class='item'>Usuario #{r['usuario_id']} ({r['celular']}) - <b>${int(r['monto']):,}</b><br>Comprobante: {det_html}"
+            lista_rec += f"<div class='item'>Usuario #{r['usuario_id']} - <b>${int(r['monto']):,}</b><br>Comprobante: {det_html}"
             lista_rec += f"<form method='post'><input type='hidden' name='accion' value='recarga_ok'><input type='hidden' name='mid' value='{r['id']}'><button type='submit'>Aprobar recarga</button></form>"
             lista_rec += f"<form method='post'><input type='hidden' name='accion' value='recarga_no'><input type='hidden' name='mid' value='{r['id']}'><button type='submit' class='red'>Rechazar</button></form></div>"
         if not lista_rec:
@@ -502,13 +502,13 @@ def admin():
         for h in historial_movs:
             det = h["detalle"] or "-"
             det_html = f"<a href='{det}' target='_blank' style='color:#f3d27a'>Ver comprobante</a>" if str(det).startswith(("http", "/")) else str(det)
-            lista_hist += f"<div class='item'><b>#{h['id']}</b> | Usuario #{h['usuario_id']} ({h['celular']})<br>{h['tipo']}: <b>${abs(int(h['monto'])):,}</b> ({h['estado']})<br>Detalle: {det_html}</div>"
+            lista_hist += f"<div class='item'><b>#{h['id']}</b> | Usuario #{h['usuario_id']} <br>{h['tipo']}: <b>${abs(int(h['monto'])):,}</b> ({h['estado']})<br>Detalle: {det_html}</div>"
         if not lista_hist:
             lista_hist = "<p>Sin movimientos registrados.</p>"
 
         lista_sor = ""
         for s in sorteos:
-            lista_sor += f"<div class='item'>Tablero #{s['tablero']} - N° <b>{s['numero']}</b> - Usuario #{s['usuario_id']} ({s['celular']})"
+            lista_sor += f"<div class='item'>Tablero #{s['tablero']} - N° <b>{s['numero']}</b> - Usuario #{s['usuario_id']} 
             lista_sor += f"<form method='post'><input type='hidden' name='accion' value='sorteo_ok'><input type='hidden' name='sid' value='{s['id']}'><button type='submit'>Aprobar número</button></form>"
             lista_sor += f"<form method='post'><input type='hidden' name='accion' value='sorteo_no'><input type='hidden' name='sid' value='{s['id']}'><button type='submit' class='red'>Rechazar</button></form></div>"
         if not lista_sor:

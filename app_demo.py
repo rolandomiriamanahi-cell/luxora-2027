@@ -508,7 +508,7 @@ def admin():
 
         lista_sor = ""
         for s in sorteos:
-            lista_sor += f"<div class='item'>Tablero #{s['tablero']} - N° <b>{s['numero']}</b> - Usuario #{s['usuario_id']} 
+            lista_sor += f"<div class='item'>Tablero #{s['tablero']} - N° <b>{s['numero']}</b> - Usuario #{s['usuario_id']}"
             lista_sor += f"<form method='post'><input type='hidden' name='accion' value='sorteo_ok'><input type='hidden' name='sid' value='{s['id']}'><button type='submit'>Aprobar número</button></form>"
             lista_sor += f"<form method='post'><input type='hidden' name='accion' value='sorteo_no'><input type='hidden' name='sid' value='{s['id']}'><button type='submit' class='red'>Rechazar</button></form></div>"
         if not lista_sor:

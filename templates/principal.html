@@ -203,7 +203,7 @@ async function actualizarDemo(t) {
 }
 async function guardarNumeroDemo(b) {
   const t = b.closest('[id^="tablero"]');
-  b.disabled = true;
+
   const r = await fetch('/api/sorteos-demo/' + (t.dataset.sorteo || '1'), {
     method: 'POST', headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({numero: Number(b.textContent.trim())})

@@ -537,4 +537,5 @@ def admin():
         html += "<div class='box'><h3>Acreditar Saldo Manual</h3><form method='post'><input type='hidden' name='accion' value='acreditar'><input name='uid' type='text' placeholder='ID del usuario (ej: 1)' required><input name='monto' type='number' placeholder='Monto a acreditar' required><button type='submit'>Acreditar saldo</button></form></div>"
         html += f"<div class='box'><h3>Retiros Pendientes</h3>{lista_r}</div>"
         html += f"<div class='box'><h3>Todos los Usuarios ({len(usuarios)})</h3>{lista_u}</div>"
-        html += "<script>function filtrar(){let q=document.getElementById('busc').value.toLowerCase();document.querySelectorAll('.u-card').forEach(c=>c.style.display=c.innerText.toLowerCase().includes(q)?'block':'none');}</script>" return html
+        html += "<script>function filtrar(){let q=document.getElementById('busc').value.toLowerCase();document.querySelectorAll('.u-card').forEach(c=>c.style.display=c.innerText.toLowerCase().includes(q)?'block':'none');}</script>" 
+        return html

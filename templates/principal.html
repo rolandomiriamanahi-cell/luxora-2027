@@ -168,9 +168,7 @@ function invitarWA() {
     <div style="background:#2e1d49;border:1px solid #6b4c9a;border-radius:14px;padding:12px"><div style="color:#f59e0b;font-weight:bold;font-size:14px">🥉 Tercer premio</div><div id="premio3Txt" style="color:#d9c5ff;font-size:13px;margin-top:4px">Importe por definir</div></div>
     <div style="background:#2e1d49;border:1px solid #6b4c9a;border-radius:14px;padding:12px"><div style="color:#fbbf24;font-weight:bold;font-size:14px">🎁 Cuarto premio</div><div id="premio4Txt" style="color:#d9c5ff;font-size:13px;margin-top:4px">Importe por definir</div></div>
   </div>
-  <div style="background:#221538;border:1px solid #583c87;border-radius:12px;padding:10px;margin-bottom:12px;text-align:left;font-size:12.5px"><b style="color:#f5d061">🎫 Mis números elegidos</b><div id="misNumerosLista" style="margin-top:6px;color:#e5d6ff">Todavía no elegiste números.</div></div>
-  <div style="background:#221538;border:1px solid #583c87;border-radius:12px;padding:10px;margin-bottom:14px;text-align:left;font-size:12.5px"><b style="color:#f5d061">🏆 Historial de ganadores</b><div id="historialGanadoresLista" style="margin-top:6px;color:#e5d6ff">Aún no hay sorteos finalizados.</div></div>
-  <button type="button" onclick="this.closest('dialog').close()" style="width:100%;background:linear-gradient(90deg,#7c4dff,#9c6bff);color:#fff;border:0;border-radius:14px;padding:13px;font-weight:bold;font-size:15px">Volver</button>
+    <button type="button" onclick="this.closest('dialog').close()" style="width:100%;background:linear-gradient(90deg,#7c4dff,#9c6bff);color:#fff;border:0;border-radius:14px;padding:13px;font-weight:bold;font-size:15px">Volver</button>
 </dialog>
 <script>
 async function actualizarDemo(t) {
@@ -191,12 +189,7 @@ async function actualizarDemo(t) {
     b.style.background = est === 'pendiente' ? '#eab308' : (oc ? '#dc2626' : '#1e6b43');
     b.style.color = est === 'pendiente' ? '#160f23' : '#fff';
   });
-  document.getElementById('misNumerosLista').innerHTML = d.mis_numeros?.length
-    ? d.mis_numeros.map(x => `<div>Sorteo #${x.sorteo} · Nº <b>${String(x.numero).padStart(2,'0')}</b> (${x.estado === 'aprobado' ? '🔴 Confirmado' : '🟡 Reservado'})</div>`).join('')
-    : 'Todavía no elegiste números.';
-  document.getElementById('historialGanadoresLista').innerHTML = d.historial?.length
-    ? d.historial.map(g => `<div>Sorteo #${g.sorteo} · ${g.premio}º Premio: Nº <b>${String(g.numero).padStart(2,'0')}</b>${g.importe > 0 ? ' · $' + Number(g.importe).toLocaleString('es-AR') : ''}</div>`).join('')
-    : 'Aún no hay sorteos finalizados.';
+
 }
 async function guardarNumeroDemo(b) {
   const t = b.closest('[id^="tablero"]');

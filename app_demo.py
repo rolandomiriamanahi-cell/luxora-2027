@@ -447,11 +447,24 @@ def admin():
                 msg = "Retiro aprobado."
 
         cuenta = db.execute("SELECT * FROM config_pago WHERE id=1").fetchone()
-        usuarios = db.execute("SELECT id, celular, saldo FROM usuarios ORDER BY id DESC LIMIT 30").fetchall()
+        usuarios = db.execute(
+            "SELECT u.*, "
+            "(SELECT COUNT(*) FROM usuarios inv WHERE inv.referido_por=u.id) AS cant_invitados, "
+            "(SELECT COUNT(*) FROM usuarios inv WHERE inv.referido_por=u.id AND EXISTS(SELECT 1 FROM movimientos m WHERE m.usuario_id=inv.id AND m.tipo='Compra')) AS inv_activos, "
+            "(SELECT COUNT(*) FROM movimientos m WHERE m.usuario_id=u.id AND m.tipo='Recarga' AND m.estado='Aprobado') AS cant_recargas, "
+            "(SELECT COALESCE(SUM(m.monto),0) FROM movimientos m WHERE m.usuario_id=u.id AND m.tipo='Recarga' AND m.estado='Aprobado') AS total_recargado, "
+            "(SELECT COUNT(*) FROM movimientos m WHERE m.usuario_id=u.id AND m.tipo='Compra') AS cant_compras "
+            "FROM usuarios u ORDER BY u.id DESC"
+        ).fetchall()
         recargas = db.execute(
-            "SELECT m.id, m.usuario_id, m.monto, u.celular FROM movimientos m "
+            "SELECT m.id, m.usuario_id, m.monto, m.detalle, u.celular FROM movimientos m "
             "LEFT JOIN usuarios u ON u.id=m.usuario_id "
             "WHERE m.tipo='Recarga' AND m.estado='En revisión' ORDER BY m.id DESC"
+        ).fetchall()
+        historial_movs = db.execute(
+            "SELECT m.id, m.usuario_id, m.tipo, m.monto, m.estado, m.detalle, u.celular FROM movimientos m "
+            "LEFT JOIN usuarios u ON u.id=m.usuario_id "
+            "ORDER BY m.id DESC"
         ).fetchall()
         sorteos = db.execute(
             "SELECT s.id, s.tablero, s.numero, s.usuario_id, u.celular FROM sorteos_demo s "
@@ -462,73 +475,56 @@ def admin():
             "SELECT * FROM movimientos WHERE tipo='Retiro' AND estado='En revisión' ORDER BY id DESC"
         ).fetchall()
 
+        activos_totales = sum(1 for u in usuarios if u["cant_compras"] > 0)
         lista_u = ""
         for u in usuarios:
-            lista_u += f"<li>#{u['id']} - {u['celular']} - <b>${int(u['saldo']):,}</b></li>"
+            estado_u = "🟢 ACTIVO" if u["cant_compras"] > 0 else "⚪ INACTIVO"
+            ref = f"#{u['referido_por']}" if ("referido_por" in u.keys() and u["referido_por"]) else "Directo"
+            lista_u += (
+                f"<div class='item'><b>#{u['id']}</b> - {u['celular']} ({estado_u})<br>"
+                f"Saldo: <b>${int(u['saldo']):,}</b> | Invitado por: {ref}<br>"
+                f"Invitados: <b>{u['cant_invitados']}</b> (Activos: <b>{u['inv_activos']}</b>)<br>"
+                f"Recargas: <b>{u['cant_recargas']}</b> (${int(u['total_recargado']):,}) | Compras: <b>{u['cant_compras']}</b></div>"
+            )
         if not lista_u:
-            lista_u = "<li>Sin usuarios</li>"
-
-        lista_rec = ""
+            lista_u = "<p>Sin usuarios</p>"
+            lista_rec = ""
         for r in recargas:
-            lista_rec += f"<div class='item'>Usuario #{r['usuario_id']} ({r['celular']}) - <b>${int(r['monto']):,}</b>"
-            lista_rec += f"<form method='post'><input type='hidden' name='accion' value='recarga_ok'>"
-            lista_rec += f"<input type='hidden' name='mid' value='{r['id']}'>"
-            lista_rec += "<button type='submit'>Aprobar recarga</button></form>"
-            lista_rec += f"<form method='post'><input type='hidden' name='accion' value='recarga_no'>"
-            lista_rec += f"<input type='hidden' name='mid' value='{r['id']}'>"
-            lista_rec += "<button type='submit' class='red'>Rechazar</button></form></div>"
+            det = r["detalle"] or "Sin detalle"
+            det_html = f"<a href='{det}' target='_blank' style='color:#f3d27a'>Ver comprobante</a>" if str(det).startswith(("http", "/")) else f"<span>{det}</span>"
+            lista_rec += f"<div class='item'>Usuario #{r['usuario_id']} ({r['celular']}) - <b>${int(r['monto']):,}</b><br>Comprobante: {det_html}"
+            lista_rec += f"<form method='post'><input type='hidden' name='accion' value='recarga_ok'><input type='hidden' name='mid' value='{r['id']}'><button type='submit'>Aprobar recarga</button></form>"
+            lista_rec += f"<form method='post'><input type='hidden' name='accion' value='recarga_no'><input type='hidden' name='mid' value='{r['id']}'><button type='submit' class='red'>Rechazar</button></form></div>"
         if not lista_rec:
             lista_rec = "<p>No hay recargas pendientes.</p>"
+
+        lista_hist = ""
+        for h in historial_movs:
+            det = h["detalle"] or "-"
+            det_html = f"<a href='{det}' target='_blank' style='color:#f3d27a'>Ver comprobante</a>" if str(det).startswith(("http", "/")) else str(det)
+            lista_hist += f"<div class='item'><b>#{h['id']}</b> | Usuario #{h['usuario_id']} ({h['celular']})<br>{h['tipo']}: <b>${abs(int(h['monto'])):,}</b> ({h['estado']})<br>Detalle: {det_html}</div>"
+        if not lista_hist:
+            lista_hist = "<p>Sin movimientos registrados.</p>"
 
         lista_sor = ""
         for s in sorteos:
             lista_sor += f"<div class='item'>Tablero #{s['tablero']} - N° <b>{s['numero']}</b> - Usuario #{s['usuario_id']} ({s['celular']})"
-            lista_sor += f"<form method='post'><input type='hidden' name='accion' value='sorteo_ok'>"
-            lista_sor += f"<input type='hidden' name='sid' value='{s['id']}'>"
-            lista_sor += "<button type='submit'>Aprobar número</button></form>"
-            lista_sor += f"<form method='post'><input type='hidden' name='accion' value='sorteo_no'>"
-            lista_sor += f"<input type='hidden' name='sid' value='{s['id']}'>"
-            lista_sor += "<button type='submit' class='red'>Rechazar</button></form></div>"
+            lista_sor += f"<form method='post'><input type='hidden' name='accion' value='sorteo_ok'><input type='hidden' name='sid' value='{s['id']}'><button type='submit'>Aprobar número</button></form>"
+            lista_sor += f"<form method='post'><input type='hidden' name='accion' value='sorteo_no'><input type='hidden' name='sid' value='{s['id']}'><button type='submit' class='red'>Rechazar</button></form></div>"
         if not lista_sor:
             lista_sor = "<p>No hay números pendientes.</p>"
 
         lista_r = ""
         for r in retiros:
             lista_r += f"<div class='item'>Usuario #{r['usuario_id']} - ${abs(int(r['monto'])):,} - {r['detalle']}"
-            lista_r += f"<form method='post'><input type='hidden' name='accion' value='retiro_ok'>"
-            lista_r += f"<input type='hidden' name='mid' value='{r['id']}'>"
-            lista_r += "<button type='submit'>Aprobar retiro</button></form></div>"
+            lista_r += f"<form method='post'><input type='hidden' name='accion' value='retiro_ok'><input type='hidden' name='mid' value='{r['id']}'><button type='submit'>Aprobar retiro</button></form></div>"
         if not lista_r:
             lista_r = "<p>No hay retiros pendientes.</p>"
 
-        css = (
-            "body{background:#120621;color:#fff;font-family:sans-serif;padding:16px}"
-            ".box{background:#1f0d36;border:1px solid #d4af37;border-radius:14px;padding:16px;margin-bottom:16px}"
-            ".item{border:1px solid #555;padding:8px;margin:6px 0;border-radius:8px}"
-            "input,button{padding:10px;margin:4px 0;border-radius:8px;width:100%;box-sizing:border-box}"
-            "button{background:#d4af37;color:#120621;font-weight:bold;border:0}"
-            "button.red{background:#b91c1c;color:#fff}"
-        )
-
-        html = f"<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'>"
-        html += "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-        html += f"<title>Admin LUXORA</title><style>{css}</style></head><body>"
+        css = "body{background:#120621;color:#fff;font-family:sans-serif;padding:16px}.box{background:#1f0d36;border:1px solid #d4af37;border-radius:14px;padding:16px;margin-bottom:16px}.item{border:1px solid #555;padding:8px;margin:6px 0;border-radius:8px;font-size:14px}input,button{padding:10px;margin:4px 0;border-radius:8px;width:100%;box-sizing:border-box}button{background:#d4af37;color:#120621;font-weight:bold;border:0}button.red{background:#b91c1c;color:#fff}"
+        html = f"<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Admin LUXORA</title><style>{css}</style></head><body>"
         html += f"<h2>Panel Administrador LUXORA</h2><p style='color:#4ade80'>{msg}</p>"
-        html += "<div class='box'><h3>Datos de Cobro (Recargas)</h3><form method='post'>"
-        html += "<input type='hidden' name='accion' value='cuenta'>"
-        html += f"<input name='alias' value='{cuenta['alias']}' placeholder='Alias'>"
-        html += f"<input name='cbu' value='{cuenta['cbu']}' placeholder='CBU / CVU'>"
-        html += f"<input name='titular' value='{cuenta['titular']}' placeholder='Titular'>"
-        html += "<button type='submit'>Guardar datos</button></form></div>"
-        html += f"<div class='box'><h3>Recargas Pendientes</h3>{lista_rec}</div>"
-        html += f"<div class='box'><h3>Sorteos Pendientes</h3>{lista_sor}</div>"
-        html += "<div class='box'><h3>Acreditar Saldo Manual</h3><form method='post'>"
-        html += "<input type='hidden' name='accion' value='acreditar'>"
-        html += "<input name='uid' type='number' placeholder='ID del usuario (ej: 1)' required>"
-        html += "<input name='monto' type='number' placeholder='Monto a acreditar' required>"
-        html += "<button type='submit'>Acreditar saldo</button></form></div>"
-        html += f"<div class='box'><h3>Retiros Pendientes</h3>{lista_r}</div>"
-        html += f"<div class='box'><h3>Últimos Usuarios</h3><ul>{lista_u}</ul></div>"
-        html += "</body></html>"
-        return html
-    
+        html += f"<div class='box'><b>Resumen:</b> {len(usuarios)} registrados | 🟢 {activos_totales} activos | ⚪ {len(usuarios)-activos_totales} inactivos</div>"
+        html += "<div class='box'><h3>Datos de Cobro (Recargas)</h3><form method='post'><input type='hidden' name='accion' value='cuenta'>"
+        html += f"<input name='alias' value='{cuenta['alias']}' placeholder='Alias'><input name='cbu' value='{cuenta['cbu']}' placeholder='CBU / CVU'><input name='titular' value='{cuenta['titular']}' placeholder='Titular'><button type='submit'>Guardar datos</button></form></div>"
+        html += f"<div class='box'><h3>Recargas Pendientes</h3>{lista_rec}</div><div class='box'><h3>Sorteos Pendientes</h3>

@@ -338,19 +338,19 @@ def bono():
         return redirect(url_for("acceso"))
     msg = ""
     if request.method == "POST":
-        cod = request.form.get("codigo", "").strip().upper()
-    with get_db() as db:
-            promo = db.execute("SELECT * FROM codigos_promo WHERE codigo = ? AND activo = 1", (cod,)).fetchone()
-            ya = db.execute("SELECT 1 FROM codigos_usados WHERE usuario_id = ? AND codigo = ?", (u["id"], cod)).fetchone()
-            if not promo:
-                msg = "Código inválido o vencido."
-            elif ya:
-                msg = "Ya canjeaste este código."
-            else:
-                db.execute("INSERT INTO codigos_usados (usuario_id, codigo) VALUES (?, ?)", (u["id"], cod))
-                db.execute("UPDATE usuarios SET saldo = saldo + ? WHERE id = ?", (promo["monto"], u["id"]))
-                db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Recarga aprobada', ?, 'Aprobado', ?)", (u["id"], promo["monto"], f"Código {cod}"))
-                msg = f"¡Bono de ${int(promo['monto']):,} acreditado!"
+       cod = request.form.get("codigo", "").strip().upper()
+       with get_db() as db:
+          promo = db.execute("SELECT * FROM codigos_promo WHERE codigo = ? AND activo = 1", (cod,)).fetchone()
+          ya = db.execute("SELECT 1 FROM codigos_usados WHERE usuario_id = ? AND codigo = ?", (u["id"], cod)).fetchone()
+          if not promo:
+             msg = "Código inválido o vencido."
+       elif ya:
+           msg = "Ya canjeaste este código."
+       else:
+           db.execute("INSERT INTO codigos_usados (usuario_id, codigo) VALUES (?, ?)", (u["id"], cod))
+           db.execute("UPDATE usuarios SET saldo = saldo + ? WHERE id = ?", (promo["monto"], u["id"]))
+           db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Recarga aprobada', ?, 'Aprobado', ?)", (u["id"], promo["monto"], f"Código {cod}"))
+           msg = f"¡Bono de ${int(promo['monto']):,} acreditado!"
     return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Bono LUXORA</title>
     <style>body{{background:#160f23;color:#fff;font-family:Arial;text-align:center;padding:24px}}.card{{background:#281b3e;border:1px solid #8956dc;border-radius:16px;padding:24px;max-width:380px;margin:auto}}input,button{{width:100%;padding:12px;margin:8px 0;border-radius:10px;box-sizing:border-box}}input{{background:#140d21;color:#fff;border:1px solid #69518b}}button{{background:#6951c5;color:#fff;border:0;font-weight:bold}}a{{color:#d9c5ff;display:block;margin-top:16px}}</style></head>
     <body><div class="card"><h2>Canjear Bono</h2><p style="color:#4ade80">{msg}</p>

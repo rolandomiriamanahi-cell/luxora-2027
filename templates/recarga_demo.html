@@ -58,7 +58,7 @@ input[type="number"],input[type="file"]{width:100%;padding:12px;border-radius:11
         </p>
       </div>
     {% else %}
-      <form method="post" enctype="multipart/form-data">
+      <form method="post" 
         <input type="hidden" name="csrf" value="{{ token }}">
 
         <label>Seleccioná o escribí el importe ($)</label>
@@ -73,9 +73,8 @@ input[type="number"],input[type="file"]{width:100%;padding:12px;border-radius:11
 
         <input type="number" id="importe" name="importe" placeholder="Ej: 10000" min="1000" required>
 
-        <label for="comprobante">Adjuntar comprobante (PNG, JPG, WEBP o PDF)</label>
-        <input type="file" id="comprobante" name="comprobante" accept=".png,.jpg,.jpeg,.webp,.pdf" required>
-
+        <p style="font-size:13px;color:#ffd27a;margin:10px 0;">Envía el comprobante por Telegram para validar:</p>
+<a href="https://t.me" target="_blank" style="display:block;text-align:center;background:#24A1DE;color:#fff;padding:10px;border-radius:10px;text-decoration:none;font-weight:bold;margin-bottom:10px;">📲 Enviar comprobante por Telegram</a>
         <button type="submit" class="btn-enviar">Enviar comprobante</button>
       </form>
     {% endif %}

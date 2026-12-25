@@ -460,7 +460,7 @@ def admin():
         recargas = db.execute(
             "SELECT m.id, m.usuario_id, m.monto, m.detalle, u.celular FROM movimientos m "
             "LEFT JOIN usuarios u ON u.id=m.usuario_id "
-  "WHERE m.tipo='Recarga' AND m.estado='En revisión'
+  "WHERE m.tipo='Recarga' AND m.estado='En revisión'"
         ).fetchall()
         historial_movs = db.execute(
             "SELECT m.id, m.usuario_id, m.tipo, m.monto, m.estado, m.detalle, u.celular FROM movimientos m "

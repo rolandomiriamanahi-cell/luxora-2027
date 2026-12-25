@@ -487,10 +487,10 @@ def admin():
                 f"Recargas: <b>{u['cant_recargas']}</b> (${int(u['total_recargado']):,}) | Compras: <b>{u['cant_compras']}</b></div>"
             )
         if not lista_u:
-            lista_rec = ""
-for r in recargas:
-            lista_rec = ""
+        lista_u = "<p>Sin usuarios</p>"
+        lista_rec = ""
         for r in recargas:
+        
             det = r["detalle"] or "Sin detalle"
             det_html = f"<a href='{det}' target='_blank' style='color:#f3d27a'>Ver comprobante</a>" if str(det).startswith(("http", "/")) else f"<span>{det}</span>"
             lista_rec += f"<div class='item'>Usuario #{r['usuario_id']} - <b>${int(r['monto']):,}</b><br>Comprobante: {det_html}"

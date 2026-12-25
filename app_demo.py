@@ -344,9 +344,9 @@ def bono():
           ya = db.execute("SELECT 1 FROM codigos_usados WHERE usuario_id = ? AND codigo = ?", (u["id"], cod)).fetchone()
           if not promo:
              msg = "Código inválido o vencido."
-       elif ya:
-           msg = "Ya canjeaste este código."
-       else:
+          elif ya:
+             msg = "Ya canjeaste este código."
+          else:
            db.execute("INSERT INTO codigos_usados (usuario_id, codigo) VALUES (?, ?)", (u["id"], cod))
            db.execute("UPDATE usuarios SET saldo = saldo + ? WHERE id = ?", (promo["monto"], u["id"]))
            db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Recarga aprobada', ?, 'Aprobado', ?)", (u["id"], promo["monto"], f"Código {cod}"))

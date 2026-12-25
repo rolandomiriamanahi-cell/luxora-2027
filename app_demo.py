@@ -527,4 +527,10 @@ def admin():
         html += f"<div class='box'><b>Resumen:</b> {len(usuarios)} registrados | 🟢 {activos_totales} activos | ⚪ {len(usuarios)-activos_totales} inactivos</div>"
         html += "<div class='box'><h3>Datos de Cobro (Recargas)</h3><form method='post'><input type='hidden' name='accion' value='cuenta'>"
         html += f"<input name='alias' value='{cuenta['alias']}' placeholder='Alias'><input name='cbu' value='{cuenta['cbu']}' placeholder='CBU / CVU'><input name='titular' value='{cuenta['titular']}' placeholder='Titular'><button type='submit'>Guardar datos</button></form></div>"
-        html += f"<div class='box'><h3>Recargas Pendientes</h3>{lista_rec}</div><div class='box'><h3>Sorteos Pendientes</h3>
+        html += f"<div class='box'><h3>Recargas Pendientes</h3>{lista_rec}</div>"
+        html += f"<div class='box'><h3>Sorteos Pendientes</h3>{lista_sor}</div>"
+        html += "<div class='box'><h3>Acreditar Saldo Manual</h3><form method='post'><input type='hidden' name='accion' value='acreditar'><input name='uid' type='number' placeholder='ID del usuario (ej: 1)' required><input name='monto' type='number' placeholder='Monto a acreditar' required><button type='submit'>Acreditar saldo</button></form></div>"
+        html += f"<div class='box'><h3>Retiros Pendientes</h3>{lista_r}</div>"
+        html += f"<div class='box'><h3>Todos los Usuarios ({len(usuarios)})</h3>{lista_u}</div>"
+        html += f"<div class='box'><h3>Historial Completo (Compras, Recargas y Comprobantes)</h3>{lista_hist}</div></body></html>"
+        return html

@@ -257,7 +257,20 @@ def recarga():
         token="luxora",
         usuario=u,
     )
-
+@app.route("/canjear", methods=["POST"])
+def canjear():
+    u = usuario_actual()
+    if not u:
+        return redirect(url_for("acceso"))
+    cod = request.form.get("codigo", "").strip().upper()
+    with get_db() as db:
+        promo = db.execute("SELECT * FROM codigos_promo WHERE codigo = ? AND activo = 1", (cod,)).fetchone()
+        usado = db.execute("SELECT 1 FROM codigos_usados WHERE usuario_id = ? AND codigo = ?", (u["id"], cod)).fetchone()
+        if promo and not usado:
+            db.execute("INSERT INTO codigos_usados (usuario_id, codigo) VALUES (?, ?)", (u["id"], cod))
+            db.execute("UPDATE usuarios SET saldo = saldo + ? WHERE id = ?", (promo["monto"], u["id"]))
+            db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Recarga aprobada', ?, 'Aprobado', ?)", (u["id"], promo["monto"], f"Código {cod}"))
+    return redirect(url_for("recarga"))
 @app.route("/checkin", methods=["GET", "POST"])
 def checkin():
     u = usuario_actual()
@@ -535,6 +548,11 @@ def admin():
         html += f"<div class='box'><h3>Recargas Pendientes</h3>{lista_rec}</div>"
         html += f"<div class='box'><h3>Sorteos Pendientes</h3>{lista_sor}</div>"
         html += "<div class='box'><h3>Acreditar Saldo Manual</h3><form method='post'><input type='hidden' name='accion' value='acreditar'><input name='uid' type='text' placeholder='ID del usuario (ej: 1)' required><input name='monto' type='number' placeholder='Monto a acreditar' required><button type='submit'>Acreditar saldo</button></form></div>"
+        html += "<div class='box'><h3>Crear Código de Regalo</h3>"
+    html += "<form method='post'><input type='hidden' name='accion' value='crear_codigo'>"
+    html += "<input name='codigo' placeholder='Ej: LUXORA2000' required>"
+    html += "<input name='monto' type='number' placeholder='Monto $' required>"
+    html += "<button type='submit'>Crear Código</button></form></div>"
         html += f"<div class='box'><h3>Retiros Pendientes</h3>{lista_r}</div>"
         html += f"<div class='box'><h3>Todos los Usuarios ({len(usuarios)})</h3>{lista_u}</div>"
         html += "<script>function filtrar(){let q=document.getElementById('busc').value.toLowerCase();document.querySelectorAll('.u-card').forEach(c=>c.style.display=c.innerText.toLowerCase().includes(q)?'block':'none');}</script>" 

@@ -140,7 +140,13 @@ async function abrirColeccion27() {
 function invitarWA() {
   window.open('https://wa.me' + encodeURIComponent('Te invito a LUXORA 2027: ' + location.origin + '/?ref={{ uid }}'), '_blank');
 }
-</script>  
+</script> 
+    <dialog id="modalJoya" style="background:linear-gradient(180deg,#24153d,#160f23);color:#fff;border:1px solid #d4af37;border-radius:20px;width:90%;max-width:400px;padding:20px;box-shadow:0 0 30px rgba(0,0,0,.85);text-align:center">
+  <h3 id="mNombre" style="margin:0 0 12px;color:#f5d061;font-size:22px"></h3>
+  <div id="mDetalle" style="background:#221538;border:1px solid #583c87;border-radius:14px;padding:14px;margin-bottom:16px;font-size:15px;line-height:1.7;color:#e5d6ff"></div>
+  <button type="button" onclick="confirmarCompra()" style="width:100%;background:linear-gradient(90deg,#f5d061,#d4af37);color:#160f23;border:0;border-radius:14px;padding:13px;font-weight:bold;font-size:16px;margin-bottom:10px;cursor:pointer">Adquirir joya</button>
+  <button type="button" onclick="this.closest('dialog').close()" style="width:100%;background:#2e1d49;color:#fff;border:1px solid #6b4c9a;border-radius:14px;padding:11px;font-weight:bold;font-size:14px;cursor:pointer">Cerrar</button>
+    </dialog>
 <dialog id="tablero1" data-sorteo="1" style="background:linear-gradient(180deg,#24153d,#160f23);color:#fff;border:1px solid #d4af37;border-radius:20px;width:92%;max-width:430px;padding:18px;box-shadow:0 0 30px rgba(0,0,0,.85)">
   <div style="text-align:center;margin-bottom:10px">
     <div style="font-size:13px;letter-spacing:3px;color:#d9c5ff">💎 LUXORA 2027</div>
@@ -207,17 +213,3 @@ async function guardarNumeroDemo(b) {
   if (!r.ok) alert(d.error || 'No se pudo elegir');
   await actualizarDemo(t);
 }
-</script> <script>
-function abrirJoya(nombre) {
-  const j = CAT.find(x => x.n === nombre);
-  if (!j) return;
-  joyaSel = nombre;
-  document.getElementById('mNombre').innerText = j.ico + ' ' + j.n;
-  document.getElementById('mDetalle').innerHTML =
-    'Precio: <b>$' + j.p.toLocaleString('es-AR') + '</b><br>' +
-    'Pago diario: <b>$' + j.d.toLocaleString('es-AR') + '</b><br>' +
-    'Total: <b>$' + j.tot.toLocaleString('es-AR') + '</b><br>' +
-    'Ciclo: <b>' + j.dias + ' días</b>';
-  document.getElementById('modalJoya').showModal();
-}
-</script>

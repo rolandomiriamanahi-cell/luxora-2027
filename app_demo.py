@@ -233,7 +233,7 @@ def recarga():
     with get_db() as db:
         if request.method == "POST":
             importe = float(request.form.get("importe", 0) or 0)
-            if importe >= 1000:
+            if importe >= 0:
                 db.execute(
                     "INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Recarga', ?, 'En revisión', 'Comprobante adjunto')",
                     (u["id"], importe),
@@ -417,7 +417,7 @@ def admin():
             elif accion == "acreditar":
                 uid = int(request.form.get("uid", 0))
                 monto = float(request.form.get("monto", 0))
-                if uid and monto > 0:
+                if uid and monto != 0:
                     db.execute("UPDATE usuarios SET saldo = saldo + ? WHERE id = ?", (monto, uid))
                     db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Recarga aprobada', ?, 'Aprobado', 'Acreditado por Admin')", (uid, monto))
                     msg = f"Se acreditaron ${int(monto):,} al usuario #{uid}."
@@ -530,7 +530,7 @@ def admin():
         html += f"<input name='alias' value='{cuenta['alias']}' placeholder='Alias'><input name='cbu' value='{cuenta['cbu']}' placeholder='CBU / CVU'><input name='titular' value='{cuenta['titular']}' placeholder='Titular'><button type='submit'>Guardar datos</button></form></div>"
         html += f"<div class='box'><h3>Recargas Pendientes</h3>{lista_rec}</div>"
         html += f"<div class='box'><h3>Sorteos Pendientes</h3>{lista_sor}</div>"
-        html += "<div class='box'><h3>Acreditar Saldo Manual</h3><form method='post'><input type='hidden' name='accion' value='acreditar'><input name='uid' type='number' placeholder='ID del usuario (ej: 1)' required><input name='monto' type='number' placeholder='Monto a acreditar' required><button type='submit'>Acreditar saldo</button></form></div>"
+        html += "<div class='box'><h3>Acreditar Saldo Manual</h3><form method='post'><input type='hidden' name='accion' value='acreditar'><input name='uid' type='text' placeholder='ID del usuario (ej: 1)' required><input name='monto' type='number' placeholder='Monto a acreditar' required><button type='submit'>Acreditar saldo</button></form></div>"
         html += f"<div class='box'><h3>Retiros Pendientes</h3>{lista_r}</div>"
         html += f"<div class='box'><h3>Todos los Usuarios ({len(usuarios)})</h3>{lista_u}</div>"
         html += f"<div class='box'><h3>Historial Completo (Compras, Recargas y Comprobantes)</h3>{lista_hist}</div></body></html>"

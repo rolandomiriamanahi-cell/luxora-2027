@@ -477,16 +477,19 @@ def admin():
         ).fetchall()
 
         activos_totales = sum(1 for u in usuarios if u["cant_compras"] > 0)
-        lista_u = ""
+        lista_u = "<input type='text' id='busc' onkeyup='filtrar()' placeholder='Buscar ID o celular...' style='width:100%;padding:8px;margin-bottom:10px;'>"
         for u in usuarios:
-            estado_u = "🟢 ACTIVO" if u["cant_compras"] > 0 else "⚪ INACTIVO"
-            ref = f"#{u['referido_por']}" if ("referido_por" in u.keys() and u["referido_por"]) else "Directo"
-            lista_u += (
-                f"<div class='item'><b>#{u['id']}</b> - {u['celular']} ({estado_u})<br>"
-                f"Saldo: <b>${int(u['saldo']):,}</b> | Invitado por: {ref}<br>"
-                f"Invitados: <b>{u['cant_invitados']}</b> (Activos: <b>{u['inv_activos']}</b>)<br>"
-                f"Recargas: <b>{u['cant_recargas']}</b> (${int(u['total_recargado']):,}) | Compras: <b>{u['cant_compras']}</b></div>"
-            )
+        estado_u = "🟢 ACTIVO" if u["cant_compras"] > 0 else "⚪ INACTIVO"
+        ref = f"#{u['referido_por']}" if ("referido_por" in u.keys() and u["referido_por"]) else "Nadie"
+        invs = [f"#{x['id']} ({x['celular']})" for x in usuarios if "referido_por" in x.keys() and str(x["referido_por"]) == str(u["id"])]
+        lista_invs = ", ".join(invs) if invs else "Sin invitados"
+        lista_u += (
+            f"<div class='item u-card'><b>#{u['id']}</b> - {u['celular']} ({estado_u})<br>"
+            f"Saldo: <b>${int(u['saldo']):,}</b> | Invitado por: {ref}<br>"
+            f"Recargas: <b>{u['cant_recargas']}</b><br>"
+            f"<button type='button' onclick=\"var d=document.getElementById('inv_{u['id']}');d.style.display=d.style.display=='none'?'block':'none'\" style='margin-top:5px;padding:4px 8px;background:#ffd700;color:#000;border:none;border-radius:4px;'>Ver Invitados ({len(invs)})</button>"
+            f"<div id='inv_{u['id']}' style='display:none;margin-top:6px;padding:6px;background:#1a0d2e;border-radius:4px;font-size:12px;'>{lista_invs}</div></div>"
+        )
         if not lista_u:
            lista_u = "<p>Sin usuarios</p>"
         lista_rec = ""
@@ -534,5 +537,4 @@ def admin():
         html += "<div class='box'><h3>Acreditar Saldo Manual</h3><form method='post'><input type='hidden' name='accion' value='acreditar'><input name='uid' type='text' placeholder='ID del usuario (ej: 1)' required><input name='monto' type='number' placeholder='Monto a acreditar' required><button type='submit'>Acreditar saldo</button></form></div>"
         html += f"<div class='box'><h3>Retiros Pendientes</h3>{lista_r}</div>"
         html += f"<div class='box'><h3>Todos los Usuarios ({len(usuarios)})</h3>{lista_u}</div>"
-        html += f"<div class='box'><h3>Historial Completo (Compras, Recargas y Comprobantes)</h3>{lista_hist}</div></body></html>"
-        return html
+        html += "<script>function filtrar(){let q=document.getElementById('busc').value.toLowerCase();document.querySelectorAll('.u-card').forEach(c=>c.style.display=c.innerText.toLowerCase().includes(q)?'block':'none');}</script>" return html

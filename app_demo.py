@@ -340,6 +340,8 @@ def bono():
     if request.method == "POST":
        cod = request.form.get("codigo", "").strip().upper()
        with get_db() as db:
+          db.execute("CREATE TABLE IF NOT EXISTS codigos_promo (id INTEGER PRIMARY KEY AUTOINCREMENT, codigo TEXT UNIQUE, monto REAL, activo INTEGER DEFAULT 1)")
+          db.execute("CREATE TABLE IF NOT EXISTS codigos_usados (id INTEGER PRIMARY KEY AUTOINCREMENT, usuario_id INTEGER, codigo TEXT, UNIQUE(usuario_id, codigo))")
           promo = db.execute("SELECT * FROM codigos_promo WHERE codigo = ? AND activo = 1", (cod,)).fetchone()
           ya = db.execute("SELECT 1 FROM codigos_usados WHERE usuario_id = ? AND codigo = ?", (u["id"], cod)).fetchone()
           if not promo:

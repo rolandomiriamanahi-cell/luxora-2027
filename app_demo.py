@@ -461,7 +461,14 @@ def admin():
                 mid = int(request.form.get("mid", 0))
                 db.execute("UPDATE movimientos SET estado='Aprobado' WHERE id=?", (mid,))
                 msg = "Retiro aprobado."
-            return redirect("/admin")
+            elif accion == "crear_codigo":
+                    cod = request.form.get("codigo", "").strip().upper()
+                    mto = float(request.form.get("monto", 0) or 0)
+                    if cod and mto > 0:
+                        db.execute("CREATE TABLE IF NOT EXISTS codigos_promo (id INTEGER PRIMARY KEY AUTOINCREMENT, codigo TEXT UNIQUE, monto REAL, activo INTEGER DEFAULT 1)")
+                        db.execute("INSERT OR REPLACE INTO codigos_promo (codigo, monto, activo) VALUES (?, ?, 1)", (cod, mto))
+                        msg = f"Código {cod} creado por ${int(mto):,}"
+                 return redirect("/admin")
 
         cuenta = db.execute("SELECT * FROM config_pago WHERE id=1").fetchone()
         usuarios = db.execute(

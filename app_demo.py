@@ -296,25 +296,40 @@ def retiro_demo():
     u = usuario_actual()
     if not u:
         return redirect(url_for("acceso"))
-    msg = ""
+  msg = ""
+    with get_db() as db:
+        inv = db.execute(
+            "SELECT COUNT(*) FROM movimientos WHERE usuario_id=? AND tipo IN ('Compra', 'Compra de joya')",
+            (u["id"],)
+        ).fetchone()[0]
+        bonos = db.execute(
+            "SELECT COALESCE(SUM(monto),0) FROM movimientos WHERE usuario_id=? AND (detalle LIKE 'Código %' OR tipo='Check-in diario')",
+            (u["id"],)
+        ).fetchone()[0]
+    retirable = max(0, u["saldo"] - bonos) if inv > 0 else 0
+
     if request.method == "POST":
         monto = float(request.form.get("monto", 0) or 0)
         alias = request.form.get("alias", "").strip()
-        if monto < 2000:
+        if inv == 0:
+            msg = "Debes invertir en una joya para habilitar retiros."
+        elif monto < 2000:
             msg = "El monto mínimo de retiro es $2.000."
-        elif monto > u["saldo"]:
-            msg = "Saldo insuficiente."
+        elif monto > retirable:
+            msg = "Saldo retirable insuficiente."
         elif not alias:
             msg = "Ingresá tu Alias o CBU."
         else:
             comision = round(monto * 0.12)
             neto = round(monto - comision)
-            detalle = f"Alias/CBU: {alias} | Solicitado: ${int(monto):,} | Comisión 12%: -${comision:,} | A recibir: ${neto:,}"
+            cel_usuario = u["celular"] or f"ID {u['id']}"
+            detalle = f"Usuario: {cel_usuario} | Alias/CBU: {alias} | Solicitud: ${int(monto):,} | Comisión 12%: -${int(comision):,} | A recibir: ${int(neto):,}"
             with get_db() as db:
                 db.execute("UPDATE usuarios SET saldo = saldo - ? WHERE id = ?", (monto, u["id"]))
-                db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Retiro', ?, 'En revisión', ?)", (u["id"], -monto, detalle))
-            msg = f"Solicitud enviada. A recibir: ${neto:,} (descontado 12% de comisión)."
+                db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Retiro', ?, 'Pendiente', ?)", (u["id"], monto, detalle))
+            msg = f"Solicitud enviada. A recibir: ${neto:,}"
             u = usuario_actual()
+            retirable = max(0, retirable - monto)
     return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Retiro LUXORA</title>
     <style>body{{background:#160f23;color:#fff;font-family:Arial;text-align:center;padding:24px}}.card{{background:#281b3e;border:1px solid #8956dc;border-radius:16px;padding:24px;max-width:380px;margin:auto}}input,button{{width:100%;padding:12px;margin:8px 0;border-radius:10px;box-sizing:border-box}}input{{background:#140d21;color:#fff;border:1px solid #69518b}}button{{background:#7650aa;color:#fff;border:0;font-weight:bold;cursor:pointer}}.resumen{{background:#140d21;border:1px solid #8956dc;border-radius:10px;padding:12px;margin:10px 0;font-size:14px;text-align:left;line-height:1.6}}a{{color:#d9c5ff;display:block;margin-top:16px}}</style></head>
     <body><div class="card"><h2>Solicitar Retiro</h2>
@@ -496,8 +511,12 @@ def admin():
             "WHERE s.estado='pendiente' ORDER BY s.id DESC"
         ).fetchall()
         retiros = db.execute(
-            "SELECT * FROM movimientos WHERE tipo='Retiro' AND estado='En revisión' ORDER BY id DESC"
-        ).fetchall()
+        "SELECT m.*, u.celular "
+        "FROM movimientos m "
+        "LEFT JOIN usuarios u ON u.id = m.usuario_id "
+        "WHERE m.tipo='Retiro' AND m.estado='Pendiente' "
+        "ORDER BY m.id DESC"
+    ).fetchall()
 
         activos_totales = sum(1 for u in usuarios if u["cant_compras"] > 0)
         lista_u = "<input type='text' id='busc' onkeyup='filtrar()' placeholder='Buscar ID o celular...' style='width:100%;padding:8px;margin-bottom:10px;'>"
@@ -542,12 +561,39 @@ def admin():
         if not lista_sor:
             lista_sor = "<p>No hay números pendientes.</p>"
 
-        lista_r = ""
-        for r in retiros:
-            lista_r += f"<div class='item'>Usuario #{r['usuario_id']} - ${abs(int(r['monto'])):,} - {r['detalle']}"
-            lista_r += f"<form method='post'><input type='hidden' name='accion' value='retiro_ok'><input type='hidden' name='mid' value='{r['id']}'><button type='submit'>Aprobar retiro</button></form></div>"
-        if not lista_r:
-            lista_r = "<p>No hay retiros pendientes.</p>"
+        retiros_por_usuario = {}
+    for r in retiros:
+        uid = r["usuario_id"]
+        cel = r["celular"] or f"ID #{uid}"
+        if uid not in retiros_por_usuario:
+            retiros_por_usuario[uid] = {"cel": cel, "items": []}
+        retiros_por_usuario[uid]["items"].append(r)
+
+    lista_r = ""
+    for uid, data in retiros_por_usuario.items():
+        cant = len(data["items"])
+        lista_r += (
+            f"<div style='margin-bottom:8px;'>"
+            f"<button type='button' style='width:100%; text-align:left; background:#1e293b; color:#fff; border:1px solid #475569; padding:10px; border-radius:6px; font-weight:bold;' "
+            f"onclick=\"var d=document.getElementById('ret_{uid}'); d.style.display=(d.style.display==='none'?'block':'none');\">"
+            f"📱 {data['cel']} (Usuario #{uid}) — {cant} retiro(s) ▾</button>"
+            f"<div id='ret_{uid}' style='display:none; padding:8px; background:#0f172a; border:1px solid #334155; border-top:none; border-radius:0 0 6px 6px;'>"
+        )
+        for r in data["items"]:
+            lista_r += (
+                f"<div class='item' style='margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid #1e293b;'>"
+                f"<b>Retiro #{r['id']}</b><br>"
+                f"<span style='font-size:13px; color:#cbd5e1;'>{r['detalle']}</span>"
+                f"<form method='post' style='margin-top:6px;'>"
+                f"<input type='hidden' name='accion' value='retiro_ok'>"
+                f"<input type='hidden' name='mid' value='{r['id']}'>"
+                f"<button type='submit'>Aprobar retiro</button>"
+                f"</form></div>"
+            )
+        lista_r += "</div></div>"
+
+    if not lista_r:
+        lista_r = "<p>No hay retiros pendientes.</p>"
 
         css = "body{background:#120621;color:#fff;font-family:sans-serif;padding:16px}.box{background:#1f0d36;border:1px solid #d4af37;border-radius:14px;padding:16px;margin-bottom:16px}.item{border:1px solid #555;padding:8px;margin:6px 0;border-radius:8px;font-size:14px}input,button{padding:10px;margin:4px 0;border-radius:8px;width:100%;box-sizing:border-box}button{background:#d4af37;color:#120621;font-weight:bold;border:0}button.red{background:#b91c1c;color:#fff}"
         html = f"<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Admin LUXORA</title><style>{css}</style></head><body>"

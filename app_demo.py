@@ -296,7 +296,7 @@ def retiro_demo():
     u = usuario_actual()
     if not u:
         return redirect(url_for("acceso"))
-  msg = ""
+    msg = ""
     with get_db() as db:
         inv = db.execute(
             "SELECT COUNT(*) FROM movimientos WHERE usuario_id=? AND tipo IN ('Compra', 'Compra de joya')",

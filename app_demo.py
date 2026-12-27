@@ -557,7 +557,7 @@ def admin():
             det_html = f"<a href='{det}' target='_blank' style='color:#f3d27a'>Ver comprobante</a>" if str(det).startswith(("http", "/")) else str(det)
             lista_hist += f"<div class='item'><b>#{h['id']}</b> | Usuario #{h['usuario_id']} <br>{h['tipo']}: <b>${abs(int(h['monto'])):,}</b> ({h['estado']})<br>Detalle: {det_html}</div>"
         if not lista_hist:
-            lista_hist = "<p>Sin movimientos registrados.</p>"
+           lista_hist = "<p>Sin movimientos registrados.</p>"
 
         lista_sor = ""
         for s in sorteos:

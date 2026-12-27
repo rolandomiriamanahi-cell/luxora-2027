@@ -5,7 +5,8 @@ from datetime import date
 from flask import Flask, render_template, request, redirect, url_for, session, jsonify
 from werkzeug.security import generate_password_hash, check_password_hash
 
-app = Flask(__name__)
+app = Flask(__name__) 
+app.config["PROPAGATE_EXCEPTIONS"] = True
 app.secret_key = os.environ.get("SECRET_KEY", "luxora_2027_clave_super_segura")
 DB_PATH = "/var/data/usuarios-demo.db"
 ADMIN_CLAVE = os.environ.get("ADMIN_CLAVE", "luxora2027")

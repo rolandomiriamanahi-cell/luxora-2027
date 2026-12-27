@@ -615,6 +615,7 @@ def admin():
         lista_ret = ""
         lista_usu = ""
         lista_usuarios = ""
+        lista_sor = ""
         
         html = f"<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Admin LUXORA</title><style>{css}</style></head><body>"
         html += f"<h2>Panel Administrador LUXORA</h2><p style='color:#4ade80'>{msg}</p>"

@@ -610,7 +610,7 @@ def admin():
         msg = ""
         usuarios = []
         activos_totales = 0
-        cuenta = {"alias": ""}
+        cuenta = {"alias": "", "cbu": "", "titular": "", "banco": ""}
         
         html = f"<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Admin LUXORA</title><style>{css}</style></head><body>"
         html += f"<h2>Panel Administrador LUXORA</h2><p style='color:#4ade80'>{msg}</p>"

@@ -613,5 +613,6 @@ def admin():
         html += f"<div class='box'><h3>Retiros Pendientes</h3>{lista_r}</div>"
         html += f"<div class='box'><h3>Todos los Usuarios ({len(usuarios)})</h3>{lista_u}</div>"
         html += "<script>function filtrar(){let q=document.getElementById('busc').value.toLowerCase();document.querySelectorAll('.u-card').forEach(c=>c.style.display=c.innerText.toLowerCase().includes(q)?'block':'none');}</script>" 
-        return html +=
+        return html
+        
         

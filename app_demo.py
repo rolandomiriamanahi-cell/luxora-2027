@@ -564,21 +564,21 @@ def admin():
             lista_sor += f"<div class='item'>Tablero #{s['tablero']} - N° <b>{s['numero']}</b> - Usuario #{s['usuario_id']}"
             lista_sor += f"<form method='post'><input type='hidden' name='accion' value='sorteo_ok'><input type='hidden' name='sid' value='{s['id']}'><button type='submit'>Aprobar número</button></form>"
             lista_sor += f"<form method='post'><input type='hidden' name='accion' value='sorteo_no'><input type='hidden' name='sid' value='{s['id']}'><button type='submit' class='red'>Rechazar</button></form></div>"
-        if not lista_sor:
+         if not lista_sor:
             lista_sor = "<p>No hay números pendientes.</p>"
 
-        retiros_por_usuario = {}
-    for r in retiros:
-        uid = r["usuario_id"]
-        cel = r["celular"] or f"ID #{uid}"
-        if uid not in retiros_por_usuario:
-            retiros_por_usuario[uid] = {"cel": cel, "items": []}
-        retiros_por_usuario[uid]["items"].append(r)
-
-    lista_r = ""
-    for uid, data in retiros_por_usuario.items():
-        cant = len(data["items"])
-        lista_r += (
+         if "retiros" not in locals(): retiros = []
+         retiros_por_usuario = {}
+         for r in retiros:
+             uid = r["usuario_id"]
+             cel = r["celular"] or f"ID #{uid}"
+             if uid not in retiros_por_usuario:
+                 retiros_por_usuario[uid] = {"cel": cel, "items": []}
+         retiros_por_usuario[uid]["items"].append(r)
+     lista_r = ""
+     for uid, data in retiros_por_usuario.items():
+         cant = len(data["items"])
+         lista_r += (
             f"<div style='margin-bottom:8px;'>"
             f"<button type='button' style='width:100%; text-align:left; background:#1e293b; color:#fff; border:1px solid #475569; padding:10px; border-radius:6px; font-weight:bold;' "
             f"onclick=\"var d=document.getElementById('ret_{uid}'); d.style.display=(d.style.display==='none'?'block':'none');\">"

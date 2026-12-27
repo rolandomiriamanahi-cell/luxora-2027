@@ -434,6 +434,10 @@ def admin():
 
         msg = ""
         html =""
+        retiros = list()
+        recargas = list()
+        sorteos = list()
+        usuarios = list()
         with get_db() as db:
             if request.method == "POST":
                 accion = request.form.get("accion")

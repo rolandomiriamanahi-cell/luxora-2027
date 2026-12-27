@@ -569,13 +569,13 @@ def admin():
             lista_sor = "<p>No hay números pendientes.</p>"
 
         if "retiros" not in locals(): retiros = []
-         retiros_por_usuario = {}
-         for r in retiros:
-             uid = r["usuario_id"]
-             cel = r["celular"] or f"ID #{uid}"
-             if uid not in retiros_por_usuario:
-                 retiros_por_usuario[uid] = {"cel": cel, "items": []}
-             retiros_por_usuario[uid]["items"].append(r)
+        retiros_por_usuario = {}
+        for r in retiros:
+            uid = r["usuario_id"]
+            cel = r["celular"] or f"ID #{uid}"
+            if uid not in retiros_por_usuario:
+               retiros_por_usuario[uid] = {"cel": cel, "items": []}
+            retiros_por_usuario[uid]["items"].append(r)
         lista_r = ""
         for uid, data in retiros_por_usuario.items():
             cant = len(data["items"])

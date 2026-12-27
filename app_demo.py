@@ -432,7 +432,7 @@ def admin():
         <style>body{background:#120621;color:#fff;font-family:Arial;display:flex;justify-content:center;align-items:center;height:100vh}form{background:#240e3d;padding:24px;border-radius:16px;border:1px solid #d4af37;text-align:center}input,button{padding:12px;margin:8px 0;width:100%;border-radius:8px;box-sizing:border-box}</style></head>
         <body><form method="post"><h3> Panel Admin</h3><input name="clave_admin" type="password" placeholder="Clave de administrador"><button type="submit">Entrar</button></form></body></html>"""
 
-    msg = ""
+         msg = ""
     with get_db() as db:
         if request.method == "POST":
             accion = request.form.get("accion")

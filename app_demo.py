@@ -489,7 +489,7 @@ def admin():
                         db.execute("CREATE TABLE IF NOT EXISTS codigos_promo (id INTEGER PRIMARY KEY AUTOINCREMENT, codigo TEXT UNIQUE, monto REAL, activo INTEGER DEFAULT 1)")
                         db.execute("INSERT OR REPLACE INTO codigos_promo (codigo, monto, activo) VALUES (?, ?, 1)", (cod, mto))
                         msg = f"Código {cod} creado por ${int(mto):,}"
-if True:
+ if True:
             
 
         cuenta = db.execute("SELECT * FROM config_pago WHERE id=1").fetchone()

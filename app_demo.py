@@ -435,8 +435,8 @@ def admin():
         msg = ""
         html =""
         with get_db() as db:
-        if request.method == "POST":
-            accion = request.form.get("accion")
+            if request.method == "POST":
+                accion = request.form.get("accion")
             if accion == "cuenta":
                 db.execute(
                     "INSERT OR REPLACE INTO config_pago (id, alias, cbu, titular) VALUES (1, ?, ?, ?)",

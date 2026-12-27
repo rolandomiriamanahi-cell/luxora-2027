@@ -568,7 +568,7 @@ def admin():
          
             lista_sor = "<p>No hay números pendientes.</p>"
 
-        if "retiros" not in locals(): retiros = []
+        retiros = []
     retiros_por_usuario = {}
     for r in retiros:
         uid = r["usuario_id"]

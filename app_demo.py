@@ -626,7 +626,58 @@ def admin():
         html += f"<div class='box'><h3>Todos los Usuarios ({len(usuarios)})</h3>{lista_u}</div>"
         html += "<script>function filtrar(){let q=document.getElementById('busc').value.toLowerCase();document.querySelectorAll('.u-card').forEach(c=>c.style.display=c.innerText.toLowerCase().includes(q)?'block':'none');}</script>"
     return html    
-   
+   @app.route("/control2027", methods=["GET", "POST"])
+def control2027():
+    if request.args.get("clave") != ADMIN_CLAVE and session.get("ok_admin") != True:
+        return "<form style='padding:30px;font-family:sans-serif'><h3>Acceso</h3><input name='clave' type='password' placeholder='Clave'><button>Entrar</button></form>"
+    session["ok_admin"] = True
+    msg = ""
+    with get_db() as db:
+        if request.method == "POST":
+            ac = request.form.get("ac")
+            mid = request.form.get("mid")
+            uid = request.form.get("uid")
+            monto = float(request.form.get("monto") or 0)
+            if ac == "aprobar_rec":
+                db.execute("UPDATE movimientos SET estado='Aprobado' WHERE id=?", (mid,))
+                db.execute("UPDATE usuarios SET saldo=saldo+? WHERE id=?", (monto, uid))
+                msg = "Recarga aprobada"
+            elif ac == "rechazar_rec":
+                db.execute("UPDATE movimientos SET estado='Rechazado' WHERE id=?", (mid,))
+                msg = "Recarga rechazada"
+            elif ac == "pagar_ret":
+                db.execute("UPDATE movimientos SET estado='Pagado' WHERE id=?", (mid,))
+                msg = "Retiro PAGADO"
+            elif ac == "rechazar_ret":
+                db.execute("UPDATE movimientos SET estado='Rechazado' WHERE id=?", (mid,))
+                db.execute("UPDATE usuarios SET saldo=saldo+? WHERE id=?", (monto, uid))
+                msg = "Retiro rechazado"
+            elif ac == "cuenta":
+                db.execute("UPDATE config_pago SET alias=?, cbu=?, titular=? WHERE id=1", (request.form.get("alias",""), request.form.get("cbu",""), request.form.get("titular","")))
+                msg = "Cuenta guardada"
+            elif ac == "sumar":
+                db.execute("UPDATE usuarios SET saldo=saldo+? WHERE id=?", (monto, uid))
+                msg = "Saldo acreditado"
+        usuarios = db.execute("SELECT * FROM usuarios ORDER BY id DESC").fetchall()
+        movs = db.execute("SELECT m.*, u.celular, u.nombre FROM movimientos m LEFT JOIN usuarios u ON m.usuario_id=u.id ORDER BY m.id DESC LIMIT 80").fetchall()
+        cfg = db.execute("SELECT * FROM config_pago WHERE id=1").fetchone()
+        h = f"<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{{font-family:sans-serif;background:#111;color:#fff;padding:12px}} .c{{background:#222;padding:12px;border-radius:10px;margin-bottom:12px}} input,button{{padding:8px;margin:3px;border-radius:6px;border:none}} button{{background:#7c3aed;color:#fff;font-weight:bold}} .ok{{background:#16a34a}} .no{{background:#dc2626}}</style></head><body><h2>Panel Nuevo LUXORA</h2><p style='color:#4ade80'>{msg}</p>"
+    h += f"<div class='c'><h3>Cuenta Cobro</h3><form method='post'><input type='hidden' name='ac' value='cuenta'><input name='alias' value='{cfg['alias'] if cfg else ''}' placeholder='Alias'><input name='cbu' value='{cfg['cbu'] if cfg else ''}' placeholder='CBU'><input name='titular' value='{cfg['titular'] if cfg else ''}' placeholder='Titular'><button>Guardar</button></form></div>"
+    h += "<div class='c'><h3>Retiros Pendientes</h3>"
+    for m in movs:
+        if "retiro" in str(m["tipo"]).lower() and str(m["estado"]).lower() == "pendiente":
+            h += f"<div>ID:{m['usuario_id']} | {m['celular']} | <b>${m['monto']}</b> | {m['detalle']}<form method='post' style='display:inline'><input type='hidden' name='ac' value='pagar_ret'><input type='hidden' name='mid' value='{m['id']}'><button class='ok'>Pagar</button></form><form method='post' style='display:inline'><input type='hidden' name='ac' value='rechazar_ret'><input type='hidden' name='mid' value='{m['id']}'><input type='hidden' name='uid' value='{m['usuario_id']}'><input type='hidden' name='monto' value='{m['monto']}'><button class='no'>Rechazar</button></form></div><hr>"
+    h += "</div><div class='c'><h3>Recargas Pendientes</h3>"
+    for m in movs:
+        if "recarga" in str(m["tipo"]).lower() and str(m["estado"]).lower() == "pendiente":
+            h += f"<div>ID:{m['usuario_id']} | {m['celular']} | <b>${m['monto']}</b> | {m['detalle']}<form method='post' style='display:inline'><input type='hidden' name='ac' value='aprobar_rec'><input type='hidden' name='mid' value='{m['id']}'><input type='hidden' name='uid' value='{m['usuario_id']}'><input type='hidden' name='monto' value='{m['monto']}'><button class='ok'>Aprobar</button></form><form method='post' style='display:inline'><input type='hidden' name='ac' value='rechazar_rec'><input type='hidden' name='mid' value='{m['id']}'><button class='no'>Rechazar</button></form></div><hr>"
+    h += f"</div><div class='c'><h3>Usuarios ({len(usuarios)})</h3>"
+    for u in usuarios:
+        h += f"<div>ID:{u['id']} | {u['celular']} ({u['nombre']}) | Saldo: <b>${u['saldo']}</b><form method='post' style='display:inline'><input type='hidden' name='ac' value='sumar'><input type='hidden' name='uid' value='{u['id']}'><input name='monto' type='number' placeholder='$' style='width:70px'><button>+Saldo</button></form></div><hr>"
+    return h + "</div></body></html>"
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
       
         
         

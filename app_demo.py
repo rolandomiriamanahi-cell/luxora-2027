@@ -569,22 +569,23 @@ def admin():
             lista_sor = "<p>No hay números pendientes.</p>"
 
         if "retiros" not in locals(): retiros = []
-        retiros_por_usuario = {}
-        for r in retiros:
-            uid = r["usuario_id"]
-            cel = r["celular"] or f"ID #{uid}"
-            if uid not in retiros_por_usuario:
-               retiros_por_usuario[uid] = {"cel": cel, "items": []}
-            retiros_por_usuario[uid]["items"].append(r)
-        lista_r = ""
-        for uid, data in retiros_por_usuario.items():
-            cant = len(data["items"])
-            lista_r += (
-                f"<div style='margin-bottom:8px;'>"
-                f"<button type='button' style='width:100%; text-align:left; background:#1e293b; color:#fff; border:1px solid #475569; padding:10px; border-radius:6px; font-weight:bold;' "
-                f"onclick=\"var d=document.getElementById('ret_{uid}'); d.style.display=(d.style.display==='none'?'block':'none');\">"
-                f"📱 {data['cel']} (Usuario #{uid}) — {cant} retiro(s) ▾</button>"
-                f"<div id='ret_{uid}' style='display:none; padding:8px; background:#0f172a; border:1px solid #334155; border-top:none; border-radius:0 0 6px 6px;'>"
+    retiros_por_usuario = {}
+    for r in retiros:
+        uid = r["usuario_id"]
+        cel = r["celular"] or f"ID #{uid}"
+        if uid not in retiros_por_usuario:
+            retiros_por_usuario[uid] = {"cel": cel, "items": []}
+        retiros_por_usuario[uid]["items"].append(r)
+
+    lista_r = ""
+    for uid, data in retiros_por_usuario.items():
+        cant = len(data["items"])
+        lista_r += (
+            f"<div style='margin-bottom:8px;'>"
+            f"<button type='button' style='width:100%; text-align:left; background:#1e293b; color:#fff; border:1px solid #475569; padding:10px; border-radius:6px; font-weight:bold;' "
+            f"onclick=\"var d=document.getElementById('ret_{uid}'); d.style.display=(d.style.display==='none'?'block':'none');\">"
+            f"📱 {data['cel']} (Usuario #{uid}) - {cant} retiro(s) ▾</button>"
+            f"<div id='ret_{uid}' style='display:none; padding:8px; background:#0f172a; border:1px solid #334155; border-top:none; border-radius:0 0 6px 6px;'>"
         )
         for r in data["items"]:
             lista_r += (

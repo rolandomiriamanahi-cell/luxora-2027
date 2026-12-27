@@ -625,8 +625,8 @@ def admin():
         html += f"<div class='box'><h3>Todos los Usuarios ({len(usuarios)})</h3>{lista_u}</div>"
         html += "<script>function filtrar(){let q=document.getElementById('busc').value.toLowerCase();document.querySelectorAll('.u-card').forEach(c=>c.style.display=c.innerText.toLowerCase().includes(q)?'block':'none');}</script>"
     return html    
-@app.route("/control2027", methods=["GET", "POST"])
-def control2027():
+@app.route("/admin", methods=["GET", "POST"])
+def admin():
     if request.args.get("clave") != ADMIN_CLAVE and session.get("ok_admin") != True:
         return "<form style='padding:30px;font-family:sans-serif'><h3>Acceso</h3><input name='clave' type='password' placeholder='Clave'><button>Entrar</button></form>"
     session["ok_admin"] = True

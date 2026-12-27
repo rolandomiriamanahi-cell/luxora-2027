@@ -575,7 +575,7 @@ def admin():
              cel = r["celular"] or f"ID #{uid}"
              if uid not in retiros_por_usuario:
                  retiros_por_usuario[uid] = {"cel": cel, "items": []}
-        retiros_por_usuario[uid]["items"].append(r)
+             retiros_por_usuario[uid]["items"].append(r)
         lista_r = ""
         for uid, data in retiros_por_usuario.items():
             cant = len(data["items"])

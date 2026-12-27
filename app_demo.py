@@ -571,6 +571,8 @@ def admin():
 
         retiros = []
     retiros_por_usuario = {}
+    try: retiros
+    except NameError: retiros = []
     for r in retiros:
         uid = r["usuario_id"]
         cel = r["celular"] or f"ID #{uid}"

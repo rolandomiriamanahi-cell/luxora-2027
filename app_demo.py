@@ -207,7 +207,7 @@ def api_adquirir():
                     (str(u["id"]), u["celular"] or "")
                 ).fetchone()[0]
                 if activos < 2:
-                return jsonify({"error": f"Necesitás 2 invitados activos para comprar esta joya (tenés {activos})."})
+                   return jsonify({"error": f"Necesitás 2 invitados activos para comprar esta joya (tenés {activos})."})
         if u["saldo"] < item["precio"]:
             return jsonify({"error": f"Saldo insuficiente. Necesitás ${item['precio']:,} y tenés ${int(u['saldo']):,}."}), 400
         ahora = int(time.time())

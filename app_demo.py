@@ -365,7 +365,7 @@ def retiro_demo():
     return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Retiro LUXORA</title>
     <style>body{{background:#160f23;color:#fff;font-family:Arial;text-align:center;padding:24px}}.card{{background:#281b3e;border:1px solid #8956dc;border-radius:16px;padding:24px;max-width:380px;margin:auto}}input,button{{width:100%;padding:12px;margin:8px 0;border-radius:10px;box-sizing:border-box}}input{{background:#140d21;color:#fff;border:1px solid #69518b}}button{{background:#7650aa;color:#fff;border:0;font-weight:bold;cursor:pointer}}.resumen{{background:#140d21;border:1px solid #8956dc;border-radius:10px;padding:12px;margin:10px 0;font-size:14px;text-align:left;line-height:1.6}}a{{color:#d9c5ff;display:block;margin-top:16px}}</style></head>
     <body><div class="card"><h2>Solicitar Retiro</h2>
-    <p>Saldo disponible: <b>${int(u['saldo']):,}</b></p><p style="color:#fbbf24">{msg}</p>
+    <p>Saldo disponible: <b>${int(u['retirable']):,}</b></p><p style="color:#fbbf24">{msg}</p>
     <form method="post">
     <input id="inpMonto" name="monto" type="number" min="2000" placeholder="Monto a retirar (mín. $2.000)" oninput="calcRetiro()" required>
     <div class="resumen">

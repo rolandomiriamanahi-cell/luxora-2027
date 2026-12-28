@@ -2,7 +2,7 @@ import os
 import time
 import sqlite3
 from datetime import date
-from flask import Flask, render_template, request, redirect, url_for, session, jsonify
+from flask import Flask, render_template, request, redirect, url_for, session, jsonify<div style="text-align:center;margin:8px 0"><small style="color:#d9c5ff">INVITADOS ACTIVOS: </small><strong style="color:#f3d27a;font-size:18px">{{ activos or 0 }}</strong></div>
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__) 

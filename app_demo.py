@@ -167,9 +167,25 @@ def principal():
     u = usuario_actual()
     if not u:
         return redirect(url_for("acceso"))
+    ahora = int(time.time())
+    with get_db() as db:
+        filas = db.execute("SELECT * FROM compras_joyas WHERE usuario_id = ?", (u["id"],)).fetchall()
+        for f in filas:
+            pend = f["dias"] - f["dias_cobrados"]
+            if pend > 0:
+                base_ts = f["ultimo_pago_ts"] or f["creado_ts"] or ahora
+                pasados = int((ahora - base_ts) // 86400)
+                if pasados > 0:
+                    pagar = min(pend, pasados)
+                    monto = pagar * f["diario"]
+                    nuevo_ts = base_ts + (pagar * 86400)
+                    db.execute("UPDATE compras_joyas SET dias_cobrados = dias_cobrados + ?, ultimo_pago_ts = ? WHERE id = ?", (pagar, nuevo_ts, f["id"]))
+                    db.execute("UPDATE usuarios SET saldo = saldo + ? WHERE id = ?", (monto, u["id"]))
+                    db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Ganancia diaria', ?, 'Aprobado', ?)", (u["id"], monto, f"{f['joya']} ({pagar}d)"))
+        u = db.execute("SELECT * FROM usuarios WHERE id = ?", (u["id"],)).fetchone()
     saldo_txt = f"{int(u['saldo']):,}".replace(",", ".")
-    return render_template("principal.html", uid=u["id"], saldo=saldo_txt, usuario=u)
-@app.route("/api/adquirir", methods=["POST"])
+    return render_template("principal.html", uid=u["id"], saldo=saldo_txt, cel=u["celular"], nombre=u["nombre"])
+@app.route("/api/adquirir", methods=["POST"])    return render_template("principal.html", uid=u["id"], saldo=saldo_txt)@app.route("/api/adquirir", methods=["POST"])
 def api_adquirir():
     u = usuario_actual()
     if not u:

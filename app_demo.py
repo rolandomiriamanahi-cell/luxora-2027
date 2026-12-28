@@ -662,19 +662,19 @@ def admin_nuevo ():
         movs = db.execute("SELECT m.*, u.celular, u.nombre FROM movimientos m LEFT JOIN usuarios u ON m.usuario_id=u.id ORDER BY m.id DESC LIMIT 80").fetchall()
         cfg = db.execute("SELECT * FROM config_pago WHERE id=1").fetchone()
         h = f"<html><head><meta name='viewport' content='width=device-width,initial-scale=1'><style>body{{font-family:sans-serif;background:#111;color:#fff;padding:12px}} .c{{background:#222;padding:12px;border-radius:10px;margin-bottom:12px}} input,button{{padding:8px;margin:3px;border-radius:6px;border:none}} button{{background:#7c3aed;color:#fff;font-weight:bold}} .ok{{background:#16a34a}} .no{{background:#dc2626}}</style></head><body><h2>Panel Nuevo LUXORA</h2><p style='color:#4ade80'>{msg}</p>"
-    h += f"<div class='c'><h3>Cuenta Cobro</h3><form method='post'><input type='hidden' name='ac' value='cuenta'><input name='alias' value='{cfg['alias'] if cfg else ''}' placeholder='Alias'><input name='cbu' value='{cfg['cbu'] if cfg else ''}' placeholder='CBU'><input name='titular' value='{cfg['titular'] if cfg else ''}' placeholder='Titular'><button>Guardar</button></form></div>"
-    h += "<div class='c'><h3>Retiros Pendientes</h3>"
-    for m in movs:
-        if "retiro" in str(m["tipo"]).lower() and str(m["estado"]).lower() == "pendiente":
-            h += f"<div>ID:{m['usuario_id']} | {m['celular']} | <b>${m['monto']}</b> | {m['detalle']}<form method='post' style='display:inline'><input type='hidden' name='ac' value='pagar_ret'><input type='hidden' name='mid' value='{m['id']}'><button class='ok'>Pagar</button></form><form method='post' style='display:inline'><input type='hidden' name='ac' value='rechazar_ret'><input type='hidden' name='mid' value='{m['id']}'><input type='hidden' name='uid' value='{m['usuario_id']}'><input type='hidden' name='monto' value='{m['monto']}'><button class='no'>Rechazar</button></form></div><hr>"
-    h += "</div><div class='c'><h3>Recargas Pendientes</h3>"
-    for m in movs:
-        if "recarga" in str(m["tipo"]).lower() and str(m["estado"]).lower() == "pendiente":
-            h += f"<div>ID:{m['usuario_id']} | {m['celular']} | <b>${m['monto']}</b> | {m['detalle']}<form method='post' style='display:inline'><input type='hidden' name='ac' value='aprobar_rec'><input type='hidden' name='mid' value='{m['id']}'><input type='hidden' name='uid' value='{m['usuario_id']}'><input type='hidden' name='monto' value='{m['monto']}'><button class='ok'>Aprobar</button></form><form method='post' style='display:inline'><input type='hidden' name='ac' value='rechazar_rec'><input type='hidden' name='mid' value='{m['id']}'><button class='no'>Rechazar</button></form></div><hr>"
-    h += f"</div><div class='c'><h3>Usuarios ({len(usuarios)})</h3>"
-    for u in usuarios:
-        h += f"<div>ID:{u['id']} | {u['celular']} ({u['nombre']}) | Saldo: <b>${u['saldo']}</b><form method='post' style='display:inline'><input type='hidden' name='ac' value='sumar'><input type='hidden' name='uid' value='{u['id']}'><input name='monto' type='number' placeholder='$' style='width:70px'><button>+Saldo</button></form></div><hr>"
-    return h + "</div></body></html>"
+        h += f"<div class='c'><h3>Cuenta Cobro</h3><form method='post'><input type='hidden' name='ac' value='cuenta'><input name='alias' value='{cfg['alias'] if cfg else ''}' placeholder='Alias'><input name='cbu' value='{cfg['cbu'] if cfg else ''}' placeholder='CBU'><input name='titular' value='{cfg['titular'] if cfg else ''}' placeholder='Titular'><button>Guardar</button></form></div>"
+        h += "<div class='c'><h3>Retiros Pendientes</h3>"
+        for m in movs:
+            if "retiro" in str(m["tipo"]).lower() and str(m["estado"]).lower() == "pendiente":
+                h += f"<div>ID:{m['usuario_id']} | {m['celular']} | <b>${m['monto']}</b> | {m['detalle']}<form method='post' style='display:inline'><input type='hidden' name='ac' value='pagar_ret'><input type='hidden' name='mid' value='{m['id']}'><button class='ok'>Pagar</button></form><form method='post' style='display:inline'><input type='hidden' name='ac' value='rechazar_ret'><input type='hidden' name='mid' value='{m['id']}'><input type='hidden' name='uid' value='{m['usuario_id']}'><input type='hidden' name='monto' value='{m['monto']}'><button class='no'>Rechazar</button></form></div><hr>"
+        h += "</div><div class='c'><h3>Recargas Pendientes</h3>"
+        for m in movs:
+            if "recarga" in str(m["tipo"]).lower() and str(m["estado"]).lower() == "pendiente":
+                h += f"<div>ID:{m['usuario_id']} | {m['celular']} | <b>${m['monto']}</b> | {m['detalle']}<form method='post' style='display:inline'><input type='hidden' name='ac' value='aprobar_rec'><input type='hidden' name='mid' value='{m['id']}'><input type='hidden' name='uid' value='{m['usuario_id']}'><input type='hidden' name='monto' value='{m['monto']}'><button class='ok'>Aprobar</button></form><form method='post' style='display:inline'><input type='hidden' name='ac' value='rechazar_rec'><input type='hidden' name='mid' value='{m['id']}'><button class='no'>Rechazar</button></form></div><hr>"
+        h += f"</div><div class='c'><h3>Usuarios ({len(usuarios)})</h3>"
+        for u in usuarios:
+            h += f"<div>ID:{u['id']} | {u['celular']} ({u['nombre']}) | Saldo: <b>${u['saldo']}</b><form method='post' style='display:inline'><input type='hidden' name='ac' value='sumar'><input type='hidden' name='uid' value='{u['id']}'><input name='monto' type='number' placeholder='$' style='width:70px'><button>+Saldo</button></form></div><hr>"
+        return h + "</div></body></html>"
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))

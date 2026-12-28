@@ -133,7 +133,7 @@ def registro():
         celular = request.form.get("celular", "").strip()
         clave = request.form.get("clave", "")
         clave2 = request.form.get("clave2", "")
-        ref = request.form.get("ref", "").strip()
+        ref = request.form.get("ref", "").strip() or ref
         if len(celular) < 6 or len(clave) < 4:
             error = "Ingresá un celular válido y clave de al menos 4 caracteres."
         elif clave != clave2:

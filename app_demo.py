@@ -338,7 +338,7 @@ def retiro_demo():
             "SELECT COALESCE(SUM(monto),0) FROM movimientos WHERE usuario_id=? AND (detalle LIKE 'Código %' OR tipo='Check-in diario')",
             (u["id"],)
         ).fetchone()[0]
-    retirable = max(0, u["saldo"] - bonos) if inv > 0 else 0
+    retirable = max(0, u["saldo"])
 
     if request.method == "POST":
         monto = float(request.form.get("monto", 0) or 0)

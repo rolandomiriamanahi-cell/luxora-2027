@@ -13,9 +13,9 @@ ADMIN_CLAVE = os.environ.get("ADMIN_CLAVE", "luxora2027")
 
 CATALOGO = [
     {"nombre": "Amatista", "precio": 10000, "diario": 3800, "dias": 5, "total": 19000, "max": 1, "ok": True},
-    {"nombre": "Rubí", "precio": 20000, "diario": 6000, "dias": 5, "total": 30000, "max": 1, "ok": False},
-    {"nombre": "Esmeralda", "precio": 30000, "diario": 4300, "dias": 10, "total": 43000, "max": 1, "ok": False},
-    {"nombre": "Zafiro", "precio": 50000, "diario": 6500, "dias": 10, "total": 65000, "max": 2, "ok": False},
+    {"nombre": "Rubí", "precio": 20000, "diario": 6000, "dias": 5, "total": 30000, "max": 1, "ok": True},
+    {"nombre": "Esmeralda", "precio": 30000, "diario": 4300, "dias": 10, "total": 43000, "max": 1, "ok": True},
+    {"nombre": "Zafiro", "precio": 50000, "diario": 6500, "dias": 10, "total": 65000, "max": 2, "ok": True},
     {"nombre": "Topacio", "precio": 80000, "diario": 10000, "dias": 10, "total": 100000, "max": 2, "ok": False},
     {"nombre": "Aguamarina", "precio": 120000, "diario": 11000, "dias": 15, "total": 165000, "max": 3, "ok": False},
     {"nombre": "Granate", "precio": 150000, "diario": 14000, "dias": 15, "total": 210000, "max": 3, "ok": False},
@@ -184,7 +184,11 @@ def principal():
                     db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Ganancia diaria', ?, 'Aprobado', ?)", (u["id"], monto, f"{f['joya']} ({pagar}d)"))
         u = db.execute("SELECT * FROM usuarios WHERE id = ?", (u["id"],)).fetchone()
     saldo_txt = f"{int(u['saldo']):,}".replace(",", ".")
-    return render_template("principal.html", uid=u["id"], saldo=saldo_txt, cel=u["celular"], nombre=u["nombre"])
+    activos = db.execute(
+            "SELECT COUNT(DISTINCT u2.id) FROM usuarios u2 JOIN compras_joyas cj ON cj.usuario_id = u2.id WHERE u2.referido_por = ? OR u2.referido_por = ?",
+            (str(u["id"]), u["celular"] or "")
+        ).fetchone()[0]
+        return render_template("principal.html", uid=u["id"], saldo=saldo_txt, cel=u["celular"], nombre=u["nombre"], activos=activos)
 @app.route("/api/adquirir", methods=["POST"])
 def api_adquirir():
     u = usuario_actual()

@@ -3,7 +3,7 @@ import time
 import sqlite3
 from datetime import date
 from flask import Flask, render_template, request, redirect, url_for, session 
-werkzeug.security import generate_password_hash, check_password_hash
+from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__) 
 app.config["PROPAGATE_EXCEPTIONS"] = True

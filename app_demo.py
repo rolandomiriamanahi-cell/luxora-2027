@@ -188,7 +188,7 @@ def principal():
             "SELECT COUNT(DISTINCT u2.id) FROM usuarios u2 JOIN compras_joyas cj ON cj.usuario_id = u2.id WHERE u2.referido_por = ? OR u2.referido_por = ?",
             (str(u["id"]), u["celular"] or "")
         ).fetchone()[0]
-        return render_template("principal.html", uid=u["id"], saldo=saldo_txt, cel=u["celular"], nombre=u["nombre"], activos=activos)
+    return render_template("principal.html", uid=u["id"], saldo=saldo_txt, cel=u["celular"], nombre=u["nombre"], activos=activos)
 @app.route("/api/adquirir", methods=["POST"])
 def api_adquirir():
     u = usuario_actual()

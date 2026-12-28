@@ -193,22 +193,7 @@ def api_adquirir():
         db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Compra de joya', ?, 'Aprobado', ?)", (u["id"], -item["precio"], item["nombre"]))
     return jsonify({"mensaje": f"¡{item['nombre']} adquirida con éxito!"})
 
-@app.route("/api/coleccion")
-def api_coleccion():
-    u = usuario_actual()
-    if not u:
-        return jsonify({"error": "No autorizado"}), 401
-    with get_db() as db:
-        filas = db.execute("SELECT * FROM compras_joyas WHERE usuario_id = ? ORDER BY id DESC", (u["id"],)).fetchall()
-    joyas_txt, importes, fechas, detalle = [], [], [], []
-    for f in filas:
-        joyas_txt.append(f["joya"])
-        importes.append(f["precio"])
-        fechas.append(f["fecha"])
-        pct = (f["dias_cobrados"] / f["dias"] * 100) if f["dias"] else 0
-        fin_ts = (f["creado_ts"] or 0) + f["dias"] * 86400
-        detalle.append({"nombre": f["joya"], "dias_pasados": f["dias_cobrados"], "dias_totales": f["dias"], "dias_restantes": max(0, f["dias"] - f["dias_cobrados"]), "diario": f["diario"], "cobrado": f["dias_cobrados"] * f["diario"], "progreso": pct, "fin_ts": fin_ts})
-    return jsonify({"saldo": f"{int(u['saldo']):,}".replace(",", "."), "joyas": joyas_txt, "importes": importes, "fechas": fechas, "detalle": detalle})
+def
 
 @app.route("/api/sorteos-demo/<int:tablero>", methods=["GET", "POST"])
 def api_sorteos_demo(tablero):

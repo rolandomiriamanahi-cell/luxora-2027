@@ -185,7 +185,7 @@ def principal():
         u = db.execute("SELECT * FROM usuarios WHERE id = ?", (u["id"],)).fetchone()
     saldo_txt = f"{int(u['saldo']):,}".replace(",", ".")
     return render_template("principal.html", uid=u["id"], saldo=saldo_txt, cel=u["celular"], nombre=u["nombre"])
-@app.route("/api/adquirir", methods=["POST"])    return render_template("principal.html", uid=u["id"], saldo=saldo_txt)@app.route("/api/adquirir", methods=["POST"])
+@app.route("/api/adquirir", methods=["POST"])
 def api_adquirir():
     u = usuario_actual()
     if not u:

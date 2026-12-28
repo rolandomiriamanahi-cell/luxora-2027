@@ -202,11 +202,11 @@ def api_adquirir():
         if activas >= item["max"]:
             return jsonify({"error": f"Alcanzaste el máximo permitido ({item['max']}) para {item['nombre']}."}), 400
             if item["precio"] >= 20000:
-            activos = db.execute(
-                "SELECT COUNT(DISTINCT u2.id) FROM usuarios u2 JOIN compras_joyas c ON c.usuario_id = u2.id WHERE u2.referido_por = ? OR u2.referido_por = ?",
-                (str(u["id"]), u["celular"] or "")
-            ).fetchone()[0]
-            if activos < 2:
+                activos = db.execute(
+                    "SELECT COUNT(DISTINCT u2.id) FROM usuarios u2 JOIN compras_joyas c ON c.usuario_id = u2.id WHERE u2.referido_por = ? OR u2.referido_por = ?",
+                    (str(u["id"]), u["celular"] or "")
+                ).fetchone()[0]
+                if activos < 2:
                 return jsonify({"error": f"Necesitás 2 invitados activos para comprar esta joya (tenés {activos})."})
         if u["saldo"] < item["precio"]:
             return jsonify({"error": f"Saldo insuficiente. Necesitás ${item['precio']:,} y tenés ${int(u['saldo']):,}."}), 400

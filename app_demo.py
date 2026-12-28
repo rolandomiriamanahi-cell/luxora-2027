@@ -608,7 +608,7 @@ def admin():
 
         css = "body{background:#120621;color:#fff;font-family:sans-serif;padding:16px}.box{background:#1f0d36;border:1px solid #d4af37;border-radius:14px;padding:16px;margin-bottom:16px}.item{border:1px solid #555;padding:8px;margin:6px 0;border-radius:8px;font-size:14px}input,button{padding:10px;margin:4px 0;border-radius:8px;width:100%;box-sizing:border-box}button{background:#d4af37;color:#120621;font-weight:bold;border:0}button.red{background:#b91c1c;color:#fff}"
         
-        
+        msg = ""
         html = f"<!DOCTYPE html><html lang='es'><head><meta charset='UTF-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Admin LUXORA</title><style>{css}</style></head><body>"
         html += f"<h2>Panel Administrador LUXORA</h2><p style='color:#4ade80'>{msg}</p>"
         html += f"<div class='box'><b>Resumen:</b> {len(usuarios)} registrados | 🟢 {activos_totales} activos | ⚪ {len(usuarios)-activos_totales} inactivos</div>"

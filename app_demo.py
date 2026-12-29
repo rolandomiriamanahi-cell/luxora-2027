@@ -227,11 +227,11 @@ def api_coleccion():
     if not u:
         return jsonify({"error": "No autorizado"}), 401
     with get_db() as db:
-        filas = db.execute("SELECT * FROM compras_joyas WHERE usuario_id = ? ORDER BY id DESC", (u["id"],)).fetchall()        joyas_txt, importes, fechas, detalle = [], [], [], []
+        filas = db.execute("SELECT * FROM compras_joyas WHERE usuario_id = ? ORDER BY id DESC", (u["id"],)).fetchall()
+        joyas_txt, importes, fechas, detalle = [], [], [], []
         for f in filas:
             joyas_txt.append(f["joya"])
             importes.append(f["precio"])
-            fechas.append(f["fecha"])
             pct = (f["dias_cobrados"] / f["dias"] * 100) if f["dias"] else 0
             fin_ts = (f["creado_ts"] or 0) + f["dias"] * 86400
             detalle.append({"nombre": f["joya"], "dias_pasados": f["dias_cobrados"], "dias_totales": f["dias"], "dias_restantes": max(0, f["dias"] - f["dias_cobrados"]), "diario": f["diario"], "cobrado": f["dias_cobrados"] * f["diario"], "progreso": pct, "fin_ts": fin_ts})

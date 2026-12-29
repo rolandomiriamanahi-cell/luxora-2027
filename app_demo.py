@@ -700,7 +700,7 @@ def admin_nuevo ():
                 h += f"<div>ID:{m['usuario_id']} | {m['celular']} | <b>${m['monto']}</b> | {m['detalle']}<form method='post' style='display:inline'><input type='hidden' name='ac' value='pagar_ret'><input type='hidden' name='mid' value='{m['id']}'><button class='ok'>Pagar</button></form><form method='post' style='display:inline'><input type='hidden' name='ac' value='rechazar_ret'><input type='hidden' name='mid' value='{m['id']}'><input type='hidden' name='uid' value='{m['usuario_id']}'><input type='hidden' name='monto' value='{m['monto']}'><button class='no'>Rechazar</button></form></div><hr>"
         h += "</div><div class='c'><h3>Recargas Pendientes</h3>"
         for m in movs:
-            if "recarga" in str(m["tipo"]).lower() and str(m["estado"]).lower() == "pendiente":
+            if "recarga" in str(m["tipo"]).lower() and str(m["estado"]).lower() in ("pendiente", "en revisión", "en revision"):
                 h += f"<div>ID:{m['usuario_id']} | {m['celular']} | <b>${m['monto']}</b> | {m['detalle']}<form method='post' style='display:inline'><input type='hidden' name='ac' value='aprobar_rec'><input type='hidden' name='mid' value='{m['id']}'><input type='hidden' name='uid' value='{m['usuario_id']}'><input type='hidden' name='monto' value='{m['monto']}'><button class='ok'>Aprobar</button></form><form method='post' style='display:inline'><input type='hidden' name='ac' value='rechazar_rec'><input type='hidden' name='mid' value='{m['id']}'><button class='no'>Rechazar</button></form></div><hr>"
         h += f"</div><div class='c'><h3>Usuarios ({len(usuarios)})</h3>"
         for u in usuarios:

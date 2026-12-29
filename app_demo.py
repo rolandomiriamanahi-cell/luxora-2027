@@ -326,11 +326,10 @@ def retiro_demo():
         return redirect(url_for("acceso"))
     msg = ""
     with get_db() as db:
-        ganancias = db.execute("SELECT COALESCE(SUM(dias_cobrados * diario), 0) FROM compras_joyas WHERE usuario_id=?", (u["id"],)).fetchone()[0]
-        inv = db.execute("SELECT COUNT(*) FROM compras_joyas WHERE usuario_id=?", (u["id"],)).fetchone()[0]
-        retirado = db.execute("SELECT COALESCE(SUM(monto), 0) FROM movimientos WHERE usuario_id=? AND tipo='Retiro' AND estado!='Rechazado'", (u["id"],)).fetchone()[0]
+        ganancias = db.execute("SELECT COALESCE(SUM(monto), 0) FROM movimientos WHERE usuario_id = ? AND tipo = 'Ganancia diaria'", (u["id"],)).fetchone()[0]
+        inv = db.execute("SELECT COUNT(*) FROM compras_joyas WHERE usuario_id = ?", (u["id"],)).fetchone()[0]
+        retirado = db.execute("SELECT COALESCE(SUM(ABS(monto)), 0) FROM movimientos WHERE usuario_id = ? AND tipo = 'retiro'", (u["id"],)).fetchone()[0]
         retirable = max(0, min(u["saldo"], ganancias - retirado))
-
     if request.method == "POST":
         monto = float(request.form.get("monto", 0) or 0)
         alias = request.form.get("alias", "").strip()

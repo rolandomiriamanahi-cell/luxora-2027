@@ -212,7 +212,7 @@ def api_adquirir():
                 ).fetchone()[0]
                 if activos < 2:
                    return jsonify({"error": f"Necesitás 2 invitados activos para comprar esta joya (tenés {activos})."})
-        @if u["saldo"] < item["precio"]:
+        if u["saldo"] < item["precio"]:
             return jsonify({"error": f"Saldo insuficiente. Necesitás ${item['precio']:,} y tenés ${int(u['saldo']):,}."}), 400
         ahora = int(time.time())
         db.execute("UPDATE usuarios SET saldo = saldo - ? WHERE id = ?", (item["precio"], u["id"]))

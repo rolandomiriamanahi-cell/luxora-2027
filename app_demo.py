@@ -212,7 +212,7 @@ def api_adquirir():
                 ).fetchone()[0]
                 if activos < 2:
                    return jsonify({"error": f"Necesitás 2 invitados activos para comprar esta joya (tenés {activos})."})
-        if u["saldo"] < item["precio"]:
+        @if u["saldo"] < item["precio"]:
             return jsonify({"error": f"Saldo insuficiente. Necesitás ${item['precio']:,} y tenés ${int(u['saldo']):,}."}), 400
         ahora = int(time.time())
         db.execute("UPDATE usuarios SET saldo = saldo - ? WHERE id = ?", (item["precio"], u["id"]))
@@ -220,12 +220,7 @@ def api_adquirir():
         db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Compra de joya', ?, 'Aprobado', ?)", (u["id"], -item["precio"], item["nombre"]))
     return jsonify({"mensaje": f"¡{item['nombre']} adquirida con éxito!"})
 
-@app.route("/api/coleccion")
-def api_coleccion():
-    u = usuario_actual()
-    if not u:
-        return jsonify({"error": "No autorizado"}), 401
-    ahora = int(time.time())
+
     @app.route("/api/coleccion")
 def api_coleccion():
     u = usuario_actual()

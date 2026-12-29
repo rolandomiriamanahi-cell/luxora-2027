@@ -327,7 +327,7 @@ def retiro_demo():
     msg = ""
     with get_db() as db:
         ganancias = db.execute("SELECT COALESCE(SUM(monto),0) FROM movimientos WHERE usuario_id=? AND tipo='Ganancia diaria'", (u["id"],)).fetchone()[0]
-        retirado = db.execute("SELECT COALESCE(SUM(monto),0) FROM movimientos WHERE usuario_id=? AND tipo='Retiro' AND estado!='Rechazado'", (u["id"],)).fetchone()[0]
+        inv = db.execute("SELECT COUNT(*) FROM compras_virtuales WHERE usuario_id=?", (u["id"],)).fetchone()[0]
         retirable = max(0, min(u["saldo"], ganancias - retirado))
 
     if request.method == "POST":

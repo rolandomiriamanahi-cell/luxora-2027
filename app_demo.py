@@ -681,9 +681,11 @@ def admin_nuevo ():
             uid = request.form.get("uid")
             monto = float(request.form.get("monto") or 0)
             if ac == "aprobar_rec":
-                db.execute("UPDATE movimientos SET estado='Aprobado' WHERE id=?", (mid,))
-                db.execute("UPDATE usuarios SET saldo=saldo+? WHERE id=?", (monto, uid))
-                msg = "Recarga aprobada"
+                mov = db.execute("SELECT usuario_id, monto FROM movimientos WHERE id=? AND estado IN ('En revisión','Pendiente')", (mid,)).fetchone()
+                if mov:
+                    db.execute("UPDATE movimientos SET estado='Aprobado' WHERE id=?", (mid,))
+                    db.execute("UPDATE usuarios SET saldo=saldo+? WHERE id=?", (mov["monto"], mov["usuario_id"]))
+                    msg = "Recarga aprobada"
             elif ac == "rechazar_rec":
                 db.execute("UPDATE movimientos SET estado='Rechazado' WHERE id=?", (mid,))
                 msg = "Recarga rechazada"
@@ -691,9 +693,11 @@ def admin_nuevo ():
                 db.execute("UPDATE movimientos SET estado='Pagado' WHERE id=?", (mid,))
                 msg = "Retiro PAGADO"
             elif ac == "rechazar_ret":
-                db.execute("UPDATE movimientos SET estado='Rechazado' WHERE id=?", (mid,))
-                db.execute("UPDATE usuarios SET saldo=saldo+? WHERE id=?", (monto, uid))
-                msg = "Retiro rechazado"
+                mov = db.execute("SELECT usuario_id, monto FROM movimientos WHERE id=? AND estado='Pendiente'", (mid,)).fetchone()
+                if mov:
+                    db.execute("UPDATE movimientos SET estado='Rechazado' WHERE id=?", (mid,))
+                    db.execute("UPDATE usuarios SET saldo=saldo+? WHERE id=?", (abs(mov["monto"]), mov["usuario_id"]))
+                    msg = "Retiro rechazado"                msg = "Retiro rechazado"
             elif ac == "cuenta":
                 db.execute("UPDATE config_pago SET alias=?, cbu=?, titular=? WHERE id=1", (request.form.get("alias",""), request.form.get("cbu",""), request.form.get("titular","")))
                 msg = "Cuenta guardada"

@@ -697,7 +697,8 @@ def admin_nuevo ():
                 if mov:
                     db.execute("UPDATE movimientos SET estado='Rechazado' WHERE id=?", (mid,))
                     db.execute("UPDATE usuarios SET saldo=saldo+? WHERE id=?", (abs(mov["monto"]), mov["usuario_id"]))
-                    msg = "Retiro rechazado"                msg = "Retiro rechazado"
+                    msg = 
+                    "Retiro rechazado"                msg = "Retiro rechazado"
             elif ac == "cuenta":
                 db.execute("UPDATE config_pago SET alias=?, cbu=?, titular=? WHERE id=1", (request.form.get("alias",""), request.form.get("cbu",""), request.form.get("titular","")))
                 msg = "Cuenta guardada"

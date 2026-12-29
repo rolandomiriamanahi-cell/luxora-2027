@@ -226,23 +226,13 @@ def api_coleccion():
     if not u:
         return jsonify({"error": "No autorizado"}), 401
     ahora = int(time.time())
+    @app.route("/api/coleccion")
+def api_coleccion():
+    u = usuario_actual()
+    if not u:
+        return jsonify({"error": "No autorizado"}), 401
     with get_db() as db:
-        filas = db.execute("SELECT * FROM compras_joyas WHERE usuario_id = ? ORDER BY id DESC", (u["id"],)).fetchall()
-        for f in filas:
-            pend = f["dias"] - f["dias_cobrados"]
-            if pend > 0:
-                base_ts = f["ultimo_pago_ts"] or f["creado_ts"] or ahora
-                pasados = int((ahora - base_ts) // 86400)
-                if pasados > 0:
-                    pagar = min(pend, pasados)
-                    monto = pagar * f["diario"]
-                    nuevo_ts = base_ts + (pagar * 86400)
-                    db.execute("UPDATE compras_joyas SET dias_cobrados = dias_cobrados + ?, ultimo_pago_ts = ? WHERE id = ?", (pagar, nuevo_ts, f["id"]))
-                    db.execute("UPDATE usuarios SET saldo = saldo + ? WHERE id = ?", (monto, u["id"]))
-                    db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Ganancia diaria', ?, 'Aprobado', ?)", (u["id"], monto, f"{f['joya']} ({pagar}d)"))
-        u = db.execute("SELECT * FROM usuarios WHERE id = ?", (u["id"],)).fetchone()
-        filas = db.execute("SELECT * FROM compras_joyas WHERE usuario_id = ? ORDER BY id DESC", (u["id"],)).fetchall()
-        joyas_txt, importes, fechas, detalle = [], [], [], []
+        filas = db.execute("SELECT * FROM compras_joyas WHERE usuario_id = ? ORDER BY id DESC", (u["id"],)).fetchall()        joyas_txt, importes, fechas, detalle = [], [], [], []
         for f in filas:
             joyas_txt.append(f["joya"])
             importes.append(f["precio"])
@@ -341,15 +331,9 @@ def retiro_demo():
         return redirect(url_for("acceso"))
     msg = ""
     with get_db() as db:
-        inv = db.execute(
-            "SELECT COUNT(*) FROM movimientos WHERE usuario_id=? AND tipo IN ('Compra', 'Compra de joya')",
-            (u["id"],)
-        ).fetchone()[0]
-        bonos = db.execute(
-            "SELECT COALESCE(SUM(monto),0) FROM movimientos WHERE usuario_id=? AND (detalle LIKE 'Código %' OR tipo='Check-in diario')",
-            (u["id"],)
-        ).fetchone()[0]
-    retirable = max(0, u["saldo"] - bonos)
+        ganancias = db.execute("SELECT COALESCE(SUM(monto),0) FROM movimientos WHERE usuario_id=? AND tipo='Ganancia diaria'", (u["id"],)).fetchone()[0]
+        retirado = db.execute("SELECT COALESCE(SUM(monto),0) FROM movimientos WHERE usuario_id=? AND tipo='Retiro' AND estado!='Rechazado'", (u["id"],)).fetchone()[0]
+        retirable = max(0, min(u["saldo"], ganancias - retirado))
 
     if request.method == "POST":
         monto = float(request.form.get("monto", 0) or 0)

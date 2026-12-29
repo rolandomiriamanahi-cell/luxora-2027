@@ -221,7 +221,7 @@ def api_adquirir():
     return jsonify({"mensaje": f"¡{item['nombre']} adquirida con éxito!"})
 
 
-    @app.route("/api/coleccion")
+@app.route("/api/coleccion")
 def api_coleccion():
     u = usuario_actual()
     if not u:

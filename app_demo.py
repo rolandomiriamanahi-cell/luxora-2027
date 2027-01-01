@@ -625,4 +625,4 @@ def salir():
     return redirect(url_for("login"))
 
 if __name__ == "__main__":
-    port = int(os.environ.g
+    port = int(os.environ.get("PORT", 10000))

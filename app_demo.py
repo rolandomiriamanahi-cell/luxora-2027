@@ -179,7 +179,7 @@ def volumen_equipo(db, user_id):
         s = db.execute("SELECT COALESCE(SUM(monto), 0) FROM inversiones WHERE usuario_id=?", (r["id"],)).fetchone()[0]
         total += s
     return total
-    BASE_STYLE = """
+BASE_STYLE = """
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   body { background:#0b132b; color:#f8f9fa; font-family:sans-serif; margin:0; padding:12px; }

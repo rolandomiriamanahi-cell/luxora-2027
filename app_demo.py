@@ -681,7 +681,7 @@ def admin_nuevo ():
         for u in usuarios:
             h += f"<div>ID:{u['id']} | {u['celular']} ({u['nombre']}) | Saldo: <b>${u['saldo']}</b><form method='post' style='display:inline'><input type='hidden' name='ac' value='sumar'><input type='hidden' name='uid' value='{u['id']}'><input name='monto' type='number' placeholder='$' style='width:70px'><button>+Saldo</button></form></div><hr>"
         return h + "</div></body></html>"
-        @app.route("/admin/limpiar-historial")
+@app.route("/admin/limpiar-historial")
 def admin_limpiar_historial():
     with get_db() as db:
         db.execute("DELETE FROM compras_joyas")

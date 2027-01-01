@@ -242,8 +242,10 @@ def api_coleccion():
             joyas_txt.append(f["joya"])
             importes.append(f["precio"])
             fechas.append((f["creado_ts"] or 0) * 1000)
-            pct = (f["dias_cobrados"] / f["dias"]) * 100 if f["dias"] else 0        return jsonify({"saldo": f"{int(u['saldo']):,}".replace(",", "."), "joyas": joyas_txt, "importes": importes, "fechas": fechas, "detalle": detalle})
-
+            pct = (f["dias_cobrados"] / f["dias"]) * 100 if f["dias"] else 0
+            fin_ts = (f["creado_ts"] or 0) + (f["dias"] * 86400)
+            detalle.append({"nombre": f["joya"], "diario": f["diario"], "dias": f["dias"], "cobrados": f["dias_cobrados"], "pct": round(pct, 1), "fin_ts": fin_ts})
+        return jsonify({"saldo": f"{int(u['saldo']):,}".replace(",", "."), "joyas": joyas_txt, "importes": importes, "fechas": fechas, "detalle": detalle})
 @app.route("/api/sorteos-demo/<int:tablero>", methods=["GET", "POST"])
 def api_sorteos_demo(tablero):
     u = usuario_actual()

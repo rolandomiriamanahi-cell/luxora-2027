@@ -263,7 +263,7 @@ def registro():
       <p style="text-align:center;margin-top:14px;"><a href="/" style="color:#fbbf24;">Ya tengo cuenta</a></p>
     </div>
     """, msg=msg, ref_code=ref_code)
-    @app.route("/panel")
+@app.route("/panel")
 @login_req
 def panel():
     procesar_automaticos(session["user_id"])
@@ -417,7 +417,7 @@ def panel():
     """, u=u, sec=sec, niv_sel=niv_sel, niveles=NIVELES, plan_actual=plan_actual, activos=activos, vol_eq=vol_eq,
          inv_propia=inv_propia, compras_este=compras_este, tiene_anterior=tiene_anterior, nivel_actual=nivel_actual,
          es_dia_promo=es_dia_promo, promos_info=promos_info, link_ref=link_ref, mis_invs=mis_invs, movs=movs, cfg=cfg)
-    @app.route("/comprar/<int:plan_id>", methods=["POST"])
+@app.route("/comprar/<int:plan_id>", methods=["POST"])
 @login_req
 def comprar(plan_id):
     plan = next((n for n in NIVELES if n["id"] == plan_id), None)

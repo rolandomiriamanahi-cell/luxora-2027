@@ -11,7 +11,7 @@ app.secret_key = os.environ.get("SECRET_KEY", "luxora_2027_clave_super_segura")
 DB_PATH = "/var/data/usuarios-demo.db"
 ADMIN_CLAVE = os.environ.get("ADMIN_CLAVE", "luxora2027")
 
-CATALOGO = [
+
 CATALOGO = [
     {"nombre": "Amatista", "precio": 5000, "diario": 500, "dias": 60, "total": 30000, "max": 1, "ok": True},
     {"nombre": "Rubí", "precio": 10000, "diario": 800, "dias": 60, "total": 48000, "max": 1, "ok": True},
@@ -241,10 +241,8 @@ def api_coleccion():
         for f in filas:
             joyas_txt.append(f["joya"])
             importes.append(f["precio"])
-            pct = (f["dias_cobrados"] / f["dias"] * 100) if f["dias"] else 0
-            fin_ts = (f["creado_ts"] or 0) + f["dias"] * 86400
-            detalle.append({"nombre": f["joya"], "dias_pasados": f["dias_cobrados"], "dias_totales": f["dias"], "dias_restantes": max(0, f["dias"] - f["dias_cobrados"]), "diario": f["diario"], "cobrado": f["dias_cobrados"] * f["diario"], "progreso": pct, "fin_ts": fin_ts})
-        return jsonify({"saldo": f"{int(u['saldo']):,}".replace(",", "."), "joyas": joyas_txt, "importes": importes, "fechas": fechas, "detalle": detalle})
+            fechas.append((f["creado_ts"] or 0) * 1000)
+            pct = (f["dias_cobrados"] / f["dias"]) * 100 if f["dias"] else 0        return jsonify({"saldo": f"{int(u['saldo']):,}".replace(",", "."), "joyas": joyas_txt, "importes": importes, "fechas": fechas, "detalle": detalle})
 
 @app.route("/api/sorteos-demo/<int:tablero>", methods=["GET", "POST"])
 def api_sorteos_demo(tablero):

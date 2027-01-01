@@ -211,9 +211,9 @@ def api_adquirir():
     if not item["ok"]:
         return jsonify({"error": "Esta joya estará disponible próximamente."}), 400
     with get_db() as db:
-            activas = db.execute("SELECT COUNT(*) FROM compras_joyas WHERE usuario_id = ? AND joya = ? AND creado_ts >= 1798772400 AND dias_cobrados < dias", (u["id"], item["nombre"])).fetchone()[0]
-            if activas >= item["max"] and item["max"] > 0:
-                return jsonify({"error": f"Alcanzaste el máximo permitido ({item['max']}) para {item['nombre']}."}), 400
+        activas = db.execute("SELECT COUNT(*) FROM compras_joyas WHERE usuario_id = ? AND joya = ? AND creado_ts >= 1798772400 AND dias_cobrados < dias", (u["id"], item["nombre"])).fetchone()[0]
+        if activas >= item["max"] and item["max"] > 0:
+            return jsonify({"error": f"Alcanzaste el máximo permitido ({item['max']}) para {item['nombre']}."}), 400
         if u["saldo"] < item["precio"]:
             return jsonify({"error": f"Saldo insuficiente. Necesitás ${item['precio']:,} y tenés ${int(u['saldo']):,}."}), 400
         ahora = int(time.time())

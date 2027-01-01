@@ -309,45 +309,51 @@ def canjear():
     return redirect(url_for("recarga"))
 @app.route("/checkin", methods=["GET", "POST"])
 def checkin():
+    return redirect(url_for("principal"))
+
+@app.route("/retiro-demo", methods=["GET", "POST"])
+def retiro_demo():
     u = usuario_actual()
     if not u:
         return redirect(url_for("acceso"))
-    hoy = date.today().isoformat()
-    premio = 500
     msg = ""
-    ya_cobro = (u["ultimo_checkin"] == hoy)
-    if request.method == "POST" and not ya_cobro:
-        with get_db() as db:
-            db.execute("UPDATE usuarios SET saldo = saldo + ?, ultimo_checkin = ? WHERE id = ?", (premio, hoy, u["id"]))
-            db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Check-in diario', ?, 'Aprobado', ?)", (u["id"], premio, hoy))
-        ya_cobro = True
-        msg = f"¡Sumaste ${premio} a tu saldo por el check-in de hoy!"
-    return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Check-in LUXORA</title>
-    <style>body{{background:#160f23;color:#fff;font-family:Arial;text-align:center;padding:24px}}.card{{background:#281b3e;border:1px solid #8956dc;border-radius:16px;padding:24px;max-width:380px;margin:auto}}button{{background:#895cff;color:#fff;border:0;border-radius:12px;padding:14px 20px;font-size:16px;font-weight:bold;width:100%;cursor:pointer}}button:disabled{{opacity:.5}}a{{color:#d9c5ff;display:block;margin-top:16px}}</style></head>
-    <body><div class="card"><h2>Check-in Diario</h2><p>Recompensa diaria: <b>${premio}</b></p><p style="color:#4ade80">{msg}</p>
-    <form method="post"><button type="submit" {'disabled' if ya_cobro else ''}>{'Ya cobrado hoy' if ya_cobro else f'Reclamar ${premio} ahora'}</button></form>
+    es_dia_retiro = hoy_ar().weekday() in (2, 4)
+    with get_db() as db:
+        ganancias = db.execute("SELECT COALESCE(SUM(monto), 0) FROM movimientos WHERE usuario_id = ? AND tipo IN ('Ganancia diaria', 'Bono invitados') AND estado = 'Aprobado'", (u["id"],)).fetchone()[0]
+        inv = db.execute("SELECT COUNT(*) FROM compras_joyas WHERE usuario_id = ?", (u["id"],)).fetchone()[0]
+        retirado = db.execute("SELECT COALESCE(SUM(ABS(monto)), 0) FROM movimientos WHERE usuario_id = ? AND tipo = 'Retiro' AND estado != 'Rechazado'", (u["id"],)).fetchone()[0]
+        retirable = max(0, min(u["saldo"], ganancias - retirado))
+        if request.method == "POST":
+            monto = float(request.form.get("monto", 0) or 0)
+            alias = request.form.get("alias", "").strip()
+            if not es_dia_retiro:
+                msg = "Los retiros están habilitados únicamente los miércoles y viernes."
+            elif inv == 0:
+                msg = "Debes invertir en una joya para habilitar retiros."
+            elif monto < 2000:
+                msg = "El monto mínimo de retiro es $2.000."
+            elif monto > retirable:
+                msg = "Saldo retirable insuficiente."
+            elif not alias:
+                msg = "Ingresá tu Alias o CBU."
+            else:
+                cel_usuario = u["celular"] or f"ID {u['id']}"
+                detalle = f"Usuario: {cel_usuario} | Alias/CBU: {alias}"
+                db.execute("UPDATE usuarios SET saldo = saldo - ? WHERE id = ?", (monto, u["id"]))
+                db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Retiro', ?, 'Pendiente', ?)", (u["id"], -monto, detalle))
+                msg = f"Solicitud enviada por ${int(monto):,}. Se acredita sin descuentos."
+                u = usuario_actual()
+                retirable = max(0, retirable - monto)
+    return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Retirar</title>
+    <style>body{{background:#160f23;color:#fff;font-family:Arial;padding:18px}}.card{{max-width:400px;margin:auto;background:#281b3e;padding:20px;border-radius:16px;border:1px solid #69518b}}input,button{{width:100%;padding:12px;margin:8px 0;border-radius:10px;border:1px solid #7e5bef;background:#160f23;color:#fff;box-sizing:border-box}}button{{background:#9b5de5;border:0;font-weight:bold;cursor:pointer}}.aviso{{background:#3b265e;padding:10px;border-radius:10px;font-size:14px;margin-bottom:10px}}a{{color:#d4af37}}</style></head>
+    <body><div class="card"><h2>Solicitar Retiro</h2>
+    <div class="aviso">📅 Retiros habilitados solo <b>miércoles y viernes</b> (0% comisión).</div>
+    <p>Saldo retirable: <b>${int(retirable):,}</b></p>
+    {f'<p style="color:#ffd166"><b>{msg}</b></p>' if msg else ''}
+    <form method="post"><input name="monto" type="number" min="2000" placeholder="Monto a retirar (mín. $2.000)" required>
+    <input name="alias" placeholder="Tu Alias o CBU/CVU" required>
+    <button type="submit">Confirmar retiro</button></form>
     <a href="/principal">Volver al inicio</a></div></body></html>"""
-@app.route("/checkin", methods=["GET", "POST"])
-def checkin():
-    u = usuario_actual()
-    if not u:
-        return redirect(url_for("acceso"))
-    hoy = date.today().isoformat()
-    premio = 500
-    msg = ""
-    ya_cobro = (u["ultimo_checkin"] == hoy)
-    if request.method == "POST" and not ya_cobro:
-        with get_db() as db:
-            db.execute("UPDATE usuarios SET saldo = saldo + ?, ultimo_checkin = ? WHERE id = ?", (premio, hoy, u["id"]))
-            db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Check-in diario', ?, 'Aprobado', ?)", (u["id"], premio, hoy))
-        ya_cobro = True
-        msg = f"¡Sumaste ${premio} a tu saldo por el check-in de hoy!"
-    return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Check-in LUXORA</title>
-    <style>body{{background:#160f23;color:#fff;font-family:Arial;text-align:center;padding:24px}}.card{{background:#281b3e;border:1px solid #8956dc;border-radius:16px;padding:24px;max-width:380px;margin:auto}}button{{background:#895cff;color:#fff;border:0;border-radius:12px;padding:14px 20px;font-size:16px;font-weight:bold;width:100%;cursor:pointer}}button:disabled{{opacity:.5}}a{{color:#d9c5ff;display:block;margin-top:16px}}</style></head>
-    <body><div class="card"><h2>Check-in Diario</h2><p>Recompensa diaria: <b>${premio}</b></p><p style="color:#4ade80">{msg}</p>
-    <form method="post"><button type="submit" {'disabled' if ya_cobro else ''}>{'Ya cobrado hoy' if ya_cobro else f'Reclamar ${premio} ahora'}</button></form>
-    <a href="/principal">Volver al inicio</a></div></body></html>"""
-@app.route("/retir
 @app.route("/bono", methods=["GET", "POST"])
 def bono():
     u = usuario_actual()

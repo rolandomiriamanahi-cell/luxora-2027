@@ -686,6 +686,7 @@ def admin_limpiar_historial():
     with get_db() as db:
         db.execute("DELETE FROM compras_joyas")
         db.execute("DELETE FROM movimientos")
+        db.commit()
     return "Historial limpio, saldos intactos"
 
 if __name__ == "__main__":

@@ -547,7 +547,7 @@ def retirar():
           <button class="btn">Solicitar Retiro</button>
 </form>
 </div>
-"""
+""")
 @app.route("/admin", methods=["GET", "POST"])
 @login_req
 def admin():

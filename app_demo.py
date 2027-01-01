@@ -544,7 +544,11 @@ def retirar():
       {% else %}
         <form method="post">
           <label>Monto a retirar</label><input type="number" name="monto" max="{{max_r
-          @app.route("/admin", methods=["GET", "POST"])
+          <button class="btn">Solicitar Retiro</button>
+</form>
+</div>
+"""
+@app.route("/admin", methods=["GET", "POST"])
 @login_req
 def admin():
     if session.get("es_admin") != 1:

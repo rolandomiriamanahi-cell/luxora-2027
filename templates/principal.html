@@ -9,7 +9,6 @@
 <button type="button" onclick="abrirColeccion27()" style="background:#4a3087;color:#ffffff;padding:16px 8px;border-radius:14px;border:1px solid #f3d27a;font-weight:700">👑 Mi Colección</button>
 <a href="/historial" style="background:#2f1d57;color:#fff;padding:13px 8px;border-radius:14px;border:1px solid #f3d27a;text-decoration:none;font-size:14px">📋 Historial</a>
 <a href="/bono" style="background:#2f1d57;color:#fff;padding:13px 8px;border-radius:14px;border:1px solid #f3d27a;text-decoration:none;font-size:14px">🎁 Canjear bono</a>
-<button type="button" onclick="const t=document.getElementById('tablero1');t.showModal();actualizarDemo(t)" style="grid-column:1/-1;background:linear-gradient(135deg,#f0c75e,#c9972c);color:#ffffff;border:1px solid #f3d27a;font-weight:bold;padding:13px;border-radius:14px;font-size:15px">💰 Pozo Luxora</button> <button type="button" onclick="navigator.clipboard?.writeText(location.origin+'/registro?ref={{ uid }}');if(navigator.share){navigator.share({title:'LUXORA 2027',url:location.origin+'/registro?ref={{ uid }}'})}else{alert('Enlace copiado:\n'+location.origin+'/registro?ref={{ uid }}')}" style="background:#3a256b;color:#ffffff;padding:12px 8px;border-radius:14px;border:1px solid #f3d27a;font-weight:700">🔗 Invitar amigos</button><a href="https://t.me/+WU5fWR9zKJ5mZDkx" style="background:#3a256b;color:#ffffff;border:1px solid #f3d27a;padding:12px 8px;border-radius:12px;text-decoration:none;font-weight:700;display:flex;align-items:center;justify-content:center">✈️ Grupo Telegram</a>  <a href="#centro-ayuda" style="grid-column:1/-1;background:#3a256b;color:#ffffff;border:1px solid #f3d27a;padding:12px 8px;border-radius:12px;text-decoration:none;font-weight:700;text-align:center;">Centro de ayuda</a>
 </section>
 <section id="catalogo-demo" style="padding:0 15px 30px"><h2 style="color:#f3d27a;font-size:17px">✦ CATÁLOGO DE JOYAS VIRTUALES ✦</h2><div id="gridJoyas" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"></div></section> 
   <section id="centro-ayuda" style="padding:0 15px 30px;text-align:left;">
@@ -145,62 +144,4 @@ function invitarWA() {
   <button type="button" onclick="confirmarCompra()" style="width:100%;background:linear-gradient(90deg,#f5d061,#d4af37);color:#160f23;border:0;border-radius:14px;padding:13px;font-weight:bold;font-size:16px;margin-bottom:10px;cursor:pointer">Adquirir joya</button>
   <button type="button" onclick="this.closest('dialog').close()" style="width:100%;background:#2e1d49;color:#fff;border:1px solid #6b4c9a;border-radius:14px;padding:11px;font-weight:bold;font-size:14px;cursor:pointer">Cerrar</button>
     </dialog>
-<dialog id="tablero1" data-sorteo="1" style="background:linear-gradient(180deg,#24153d,#160f23);color:#fff;border:1px solid #d4af37;border-radius:20px;width:92%;max-width:430px;padding:18px;box-shadow:0 0 30px rgba(0,0,0,.85)">
-  <div style="text-align:center;margin-bottom:10px">
-    <div style="font-size:13px;letter-spacing:3px;color:#d9c5ff">💎 LUXORA 2027</div>
-    <h2 style="margin:6px 0;color:#f5d061;font-size:20px"> 💥 POZO LUXORA #<span id="numSorteoActual">1</span></h2>
-    <p style="margin:0;color:#d9c5ff;font-size:13px">50 números · 4 premios</p>
-  </div>
-  
-  <div id="grillaNumeros" style="display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-bottom:12px">
-    {% for n in range(1, 51) %}
-    <button type="button" onclick="guardarNumeroDemo(this)" style="background:#1e6b43;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:10px;padding:11px 0;font-weight:bold;font-size:15px">{{ "%02d"|format(n) }}</button>
-    {% endfor %}
-  </div>
-  <div style="display:flex;justify-content:center;gap:12px;font-size:12px;margin-bottom:8px;flex-wrap:wrap">
-    <span>🟢 Disponible</span><span>🟡 Reservado</span><span>🔴 Confirmado</span>
-  </div>
-  <p id="progresoPremios" style="text-align:center;font-size:12.5px;color:#d9c5ff;margin:4px 0 14px">0/50 confirmados</p>
-  <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;text-align:left">
-    <div style="background:#2e1d49;border:1px solid #6b4c9a;border-radius:14px;padding:12px"><div style="color:#f5d061;font-weight:bold;font-size:14px">🥇 Primer premio</div><div id="premio1Txt" style="color:#d9c5ff;font-size:13px;margin-top:4px">Importe por definir</div></div>
-    <div style="background:#2e1d49;border:1px solid #6b4c9a;border-radius:14px;padding:12px"><div style="color:#e2e8f0;font-weight:bold;font-size:14px">🥈 Segundo premio</div><div id="premio2Txt" style="color:#d9c5ff;font-size:13px;margin-top:4px">Importe por definir</div></div>
-    <div style="background:#2e1d49;border:1px solid #6b4c9a;border-radius:14px;padding:12px"><div style="color:#f59e0b;font-weight:bold;font-size:14px">🥉 Tercer premio</div><div id="premio3Txt" style="color:#d9c5ff;font-size:13px;margin-top:4px">Importe por definir</div></div>
-    <div style="background:#2e1d49;border:1px solid #6b4c9a;border-radius:14px;padding:12px"><div style="color:#fbbf24;font-weight:bold;font-size:14px">🎁 Cuarto premio</div><div id="premio4Txt" style="color:#d9c5ff;font-size:13px;margin-top:4px">Importe por definir</div></div>
-  </div>
-    <button type="button" onclick="this.closest('dialog').close()" style="width:100%;background:linear-gradient(90deg,#7c4dff,#9c6bff);color:#fff;border:0;border-radius:14px;padding:13px;font-weight:bold;font-size:15px">Volver</button>
-</dialog>
-<script>
-async function actualizarDemo(t) {
-  const r = await fetch('/api/sorteos-demo/' + (t.dataset.sorteo || '1'), {cache: 'no-store'});
-  if (!r.ok) return;
-  const d = await r.json();
-  t.dataset.sorteo = d.sorteo_actual || 1;
-  document.getElementById('numSorteoActual').textContent = d.sorteo_actual || 1;
-  
-  document.getElementById('progresoPremios').textContent = (d.confirmados || 0) + '/50 números confirmados';
-  for (let i = 1; i <= 4; i++) {
-    const m = Number(d.premios?.[String(i)] || 0);
-    document.getElementById('premio' + i + 'Txt').textContent = m > 0 ? '$' + m.toLocaleString('es-AR') : 'Importe por definir';
-  }
-  t.querySelectorAll('#grillaNumeros button').forEach(b => {
-    const n = Number(b.textContent.trim()), est = d.estados?.[String(n)], oc = d.ocupados.includes(n);
-    b.disabled = oc;
-    b.style.background = est === 'pendiente' ? '#eab308' : (oc ? '#dc2626' : '#1e6b43');
-    b.style.color = est === 'pendiente' ? '#160f23' : '#fff';
-  });
-
-}
-async function guardarNumeroDemo(b) {
-  const t = b.closest('[id^="tablero"]');
-
-  const r = await fetch('/api/sorteos-demo/' + (t.dataset.sorteo || '1'), {
-    method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: 
-    JSON.stringify({numero: Number(b.textContent.trim())})
-  });
-  const d = await r.json();
-  if (!r.ok) alert(d.error || 'No se pudo elegir');
-  await actualizarDemo(t);
-}
-</script> 
   

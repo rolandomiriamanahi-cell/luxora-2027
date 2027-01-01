@@ -539,12 +539,11 @@ def retirar():
       <p>Disponible hoy para retirar: <strong style="color:#10b981;">${{"{:,.0f}".format(max_retirable)}}</strong></p>
       {% if not en_horario %}
         <div class="alert">Retiro fuera de horario (Habilitado Lun-Vie 12:00 a 16:00 hs).</div>
-      {% elif max_retirable <= 0 %}
+      {% el<label>Montoif max_retirable <= 0 %}
         <div class="alert">Necesitás superar los $5.000 de saldo para habilitar el retiro.</div>
       {% else %}
         <form method="post">
-          <label>Monto a retirar</label><input type="number" name="monto" max="{{max_r
-          <button class="btn">Solicitar Retiro</button>
+           <label>Monto a retirar</label><input type="number" name="monto" max="{{ max_retirable }}" required>          <button class="btn">Solicitar Retiro</button>
 </form>
 </div>
 """)

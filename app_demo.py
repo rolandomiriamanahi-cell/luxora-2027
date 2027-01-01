@@ -1,7 +1,7 @@
 import os
 import time
 import sqlite3
-from datetime import date
+from datetime import datetime, timezone, timedelta
 from flask import Flask, render_template, request, redirect, url_for, session,jsonify 
 from werkzeug.security import generate_password_hash, check_password_hash
 
@@ -162,12 +162,16 @@ def salir():
     session.clear()
     return redirect(url_for("acceso"))
 
+def hoy_ar():
+    return datetime.now(timezone(timedelta(hours=-3)))
+
 @app.route("/principal")
 def principal():
     u = usuario_actual()
     if not u:
         return redirect(url_for("acceso"))
     ahora = int(time.time())
+    hoy_str = hoy_ar().strftime("%Y-%m-%d")
     with get_db() as db:
         filas = db.execute("SELECT * FROM compras_joyas WHERE usuario_id = ?", (u["id"],)).fetchall()
         for f in filas:
@@ -182,12 +186,16 @@ def principal():
                     db.execute("UPDATE compras_joyas SET dias_cobrados = dias_cobrados + ?, ultimo_pago_ts = ? WHERE id = ?", (pagar, nuevo_ts, f["id"]))
                     db.execute("UPDATE usuarios SET saldo = saldo + ? WHERE id = ?", (monto, u["id"]))
                     db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Ganancia diaria', ?, 'Aprobado', ?)", (u["id"], monto, f"{f['joya']} ({pagar}d)"))
-        u = db.execute("SELECT * FROM usuarios WHERE id = ?", (u["id"],)).fetchone()
-    saldo_txt = f"{int(u['saldo']):,}".replace(",", ".")
-    activos = db.execute(
+        activos = db.execute(
             "SELECT COUNT(DISTINCT u2.id) FROM usuarios u2 JOIN compras_joyas cj ON cj.usuario_id = u2.id WHERE u2.referido_por = ? OR u2.referido_por = ?",
             (str(u["id"]), u["celular"] or "")
         ).fetchone()[0]
+        if activos > 0 and (u["ultimo_checkin"] or "") != hoy_str:
+            bono_inv = activos * 500
+            db.execute("UPDATE usuarios SET saldo = saldo + ?, ultimo_checkin = ? WHERE id = ?", (bono_inv, hoy_str, u["id"]))
+            db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Bono invitados', ?, 'Aprobado', ?)", (u["id"], bono_inv, f"{activos} activos"))
+        u = db.execute("SELECT * FROM usuarios WHERE id = ?", (u["id"],)).fetchone()
+    saldo_txt = f"{int(u['saldo']):,}".replace(",", ".")
     return render_template("principal.html", uid=u["id"], saldo=saldo_txt, cel=u["celular"], nombre=u["nombre"], activos=activos)
 @app.route("/api/adquirir", methods=["POST"])
 def api_adquirir():
@@ -319,55 +327,27 @@ def checkin():
     <body><div class="card"><h2>Check-in Diario</h2><p>Recompensa diaria: <b>${premio}</b></p><p style="color:#4ade80">{msg}</p>
     <form method="post"><button type="submit" {'disabled' if ya_cobro else ''}>{'Ya cobrado hoy' if ya_cobro else f'Reclamar ${premio} ahora'}</button></form>
     <a href="/principal">Volver al inicio</a></div></body></html>"""
-@app.route("/retiro-demo", methods=["GET", "POST"])
-def retiro_demo():
+@app.route("/checkin", methods=["GET", "POST"])
+def checkin():
     u = usuario_actual()
     if not u:
         return redirect(url_for("acceso"))
+    hoy = date.today().isoformat()
+    premio = 500
     msg = ""
-    with get_db() as db:
-        ganancias = db.execute("SELECT COALESCE(SUM(monto), 0) FROM movimientos WHERE usuario_id = ? AND tipo = 'Ganancia diaria'", (u["id"],)).fetchone()[0]
-        inv = db.execute("SELECT COUNT(*) FROM compras_joyas WHERE usuario_id = ?", (u["id"],)).fetchone()[0]
-        retirado = db.execute("SELECT COALESCE(SUM(ABS(monto)), 0) FROM movimientos WHERE usuario_id = ? AND tipo = 'retiro'", (u["id"],)).fetchone()[0]
-        retirable = max(0, min(u["saldo"], ganancias - retirado))
-    if request.method == "POST":
-        monto = float(request.form.get("monto", 0) or 0)
-        alias = request.form.get("alias", "").strip()
-        if inv == 0:
-            msg = "Debes invertir en una joya para habilitar retiros."
-        elif monto < 2000:
-            msg = "El monto mínimo de retiro es $2.000."
-        elif monto > retirable:
-            msg = "Saldo retirable insuficiente."
-        elif not alias:
-            msg = "Ingresá tu Alias o CBU."
-        else:
-            comision = round(monto * 0.12)
-            neto = round(monto - comision)
-            cel_usuario = u["celular"] or f"ID {u['id']}"
-            detalle = f"Usuario: {cel_usuario} | Alias/CBU: {alias} | Solicitud: ${int(monto):,} | Comisión 12%: -${int(comision):,} | A recibir: ${int(neto):,}"
-            with get_db() as db:
-                db.execute("UPDATE usuarios SET saldo = saldo - ? WHERE id = ?", (monto, u["id"]))
-                db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Retiro', ?, 'Pendiente', ?)", (u["id"], monto, detalle))
-            msg = f"Solicitud enviada. A recibir: ${neto:,}"
-            u = usuario_actual()
-            retirable = max(0, retirable - monto)
-    return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Retiro LUXORA</title>
-    <style>body{{background:#160f23;color:#fff;font-family:Arial;text-align:center;padding:24px}}.card{{background:#281b3e;border:1px solid #8956dc;border-radius:16px;padding:24px;max-width:380px;margin:auto}}input,button{{width:100%;padding:12px;margin:8px 0;border-radius:10px;box-sizing:border-box}}input{{background:#140d21;color:#fff;border:1px solid #69518b}}button{{background:#7650aa;color:#fff;border:0;font-weight:bold;cursor:pointer}}.resumen{{background:#140d21;border:1px solid #8956dc;border-radius:10px;padding:12px;margin:10px 0;font-size:14px;text-align:left;line-height:1.6}}a{{color:#d9c5ff;display:block;margin-top:16px}}</style></head>
-    <body><div class="card"><h2>Solicitar Retiro</h2>
-    <p>Saldo disponible: <b>${int(retirable):,}</b></p><p style="color:#fbbf24">{msg}</p>
-    <form method="post">
-    <input id="inpMonto" name="monto" type="number" min="2000" placeholder="Monto a retirar (mín. $2.000)" oninput="calcRetiro()" required>
-    <div class="resumen">
-      <div>Monto solicitado: <b id="rSol">$0</b></div>
-      <div>Comisión (12%): <b id="rCom" style="color:#f87171">-$0</b></div>
-      <div style="border-top:1px solid #69518b;margin-top:6px;padding-top:6px;color:#4ade80">Total a recibir: <b id="rNeto">$0</b></div>
-    </div>
-    <input name="alias" placeholder="Tu Alias o CBU/CVU" required>
-    <button type="submit">Confirmar retiro</button>
-    </form><a href="/principal">Volver al inicio</a></div>
-    <script>function calcRetiro(){{const m=Math.max(0,parseFloat(document.getElementById('inpMonto').value)||0);const c=Math.round(m*0.12);const n=Math.max(0,Math.round(m-c));document.getElementById('rSol').innerText='$'+m.toLocaleString('es-AR');document.getElementById('rCom').innerText='-$'+c.toLocaleString('es-AR');document.getElementById('rNeto').innerText='$'+n.toLocaleString('es-AR');}}</script></body></html>"""
-
+    ya_cobro = (u["ultimo_checkin"] == hoy)
+    if request.method == "POST" and not ya_cobro:
+        with get_db() as db:
+            db.execute("UPDATE usuarios SET saldo = saldo + ?, ultimo_checkin = ? WHERE id = ?", (premio, hoy, u["id"]))
+            db.execute("INSERT INTO movimientos (usuario_id, tipo, monto, estado, detalle) VALUES (?, 'Check-in diario', ?, 'Aprobado', ?)", (u["id"], premio, hoy))
+        ya_cobro = True
+        msg = f"¡Sumaste ${premio} a tu saldo por el check-in de hoy!"
+    return f"""<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Check-in LUXORA</title>
+    <style>body{{background:#160f23;color:#fff;font-family:Arial;text-align:center;padding:24px}}.card{{background:#281b3e;border:1px solid #8956dc;border-radius:16px;padding:24px;max-width:380px;margin:auto}}button{{background:#895cff;color:#fff;border:0;border-radius:12px;padding:14px 20px;font-size:16px;font-weight:bold;width:100%;cursor:pointer}}button:disabled{{opacity:.5}}a{{color:#d9c5ff;display:block;margin-top:16px}}</style></head>
+    <body><div class="card"><h2>Check-in Diario</h2><p>Recompensa diaria: <b>${premio}</b></p><p style="color:#4ade80">{msg}</p>
+    <form method="post"><button type="submit" {'disabled' if ya_cobro else ''}>{'Ya cobrado hoy' if ya_cobro else f'Reclamar ${premio} ahora'}</button></form>
+    <a href="/principal">Volver al inicio</a></div></body></html>"""
+@app.route("/retir
 @app.route("/bono", methods=["GET", "POST"])
 def bono():
     u = usuario_actual()

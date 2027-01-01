@@ -225,7 +225,7 @@ def login():
       <p style="text-align:center;margin-top:14px;"><a href="/registro" style="color:#fbbf24;">Crear cuenta nueva</a></p>
     </div>
     """, msg=msg)
-    @app.route("/registro", methods=["GET", "POST"])
+@app.route("/registro", methods=["GET", "POST"])
 def registro():
     ref_code = request.args.get("ref", "")
     msg = ""

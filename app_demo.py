@@ -469,7 +469,7 @@ def comprar_promo(promo_id):
         flash(f"¡Promo adquirida! Recibiste ${p['reintegro']} de reintegro inmediato.")
     db.close()
     return redirect(url_for("panel", sec="promos"))
-    @app.route("/recargar", methods=["GET", "POST"])
+@app.route("/recargar", methods=["GET", "POST"])
 @login_req
 def recargar():
     db = get_db()

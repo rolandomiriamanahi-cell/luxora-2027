@@ -6,7 +6,6 @@
 <section style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:0 15px;margin-bottom:12px">
 <a href="/recarga" style="background:#3a256b;color:#fff;padding:16px 8px;border-radius:14px;border:1px solid #f3d27a;text-decoration:none;font-weight:700">💳 Recargar</a>
 <a href="/retiro-demo" style="background:#3a256b;color:#fff;padding:16px 8px;border-radius:14px;border:1px solid #f3d27a;text-decoration:none;font-weight:700">💸 Retirar</a>
-<a href="/checkin" style="background:#4a3087;color:#fff;padding:16px 8px;border-radius:14px;border:1px solid #f3d27a;text-decoration:none;font-weight:700">✨ Check-in Diario</a>
 <button type="button" onclick="abrirColeccion27()" style="background:#4a3087;color:#ffffff;padding:16px 8px;border-radius:14px;border:1px solid #f3d27a;font-weight:700">👑 Mi Colección</button>
 <a href="/historial" style="background:#2f1d57;color:#fff;padding:13px 8px;border-radius:14px;border:1px solid #f3d27a;text-decoration:none;font-size:14px">📋 Historial</a>
 <a href="/bono" style="background:#2f1d57;color:#fff;padding:13px 8px;border-radius:14px;border:1px solid #f3d27a;text-decoration:none;font-size:14px">🎁 Canjear bono</a>
@@ -67,21 +66,21 @@
 
 <script>
 const CAT = [
-  {n:"Amatista",ico:"🟣",c:"#a65cf5",p:10000,d:3800,dias:5,tot:19000,act:0,max:"1"},
-  {n:"Rubí",ico:"🔴",c:"#e52d52",p:20000,d:6000,dias:5,tot:30000,act:2,max:"1"},
-  {n:"Esmeralda",ico:"🟢",c:"#16ba79",p:30000,d:4300,dias:10,tot:43000,act:4,max:"1"},
-  {n:"Zafiro",ico:"🔵",c:"#357be8",p:50000,d:6500,dias:10,tot:65000,act:6,max:"2"},
-  {n:"Topacio",ico:"🟠",c:"#e6b747",p:80000,d:10000,dias:10,tot:100000,act:8,max:"2"},
-  {n:"Aguamarina",ico:"🩵",c:"#68d9e4",p:120000,d:11000,dias:15,tot:165000,act:10,max:"3"},
-  {n:"Granate",ico:"🔴",c:"#a82c50",p:150000,d:14000,dias:15,tot:210000,act:12,max:"3"},
-  {n:"Ópalo",ico:"⚪",c:"#e4d8f5",p:180000,d:12500,dias:20,tot:250000,act:15,max:"3"},
-  {n:"Turmalina",ico:"🟢",c:"#dc5f9c",p:220000,d:15000,dias:20,tot:300000,act:15,max:"3"},
-  {n:"Tanzanita",ico:"🟣",c:"#7863ef",p:250000,d:12000,dias:30,tot:360000,act:15,max:"3"},
-  {n:"Diamante blanco",ico:"💎",c:"#dcefff",p:300000,d:15000,dias:30,tot:450000,act:16,max:"Sin límite"},
-  {n:"Diamante rosa",ico:"🩷",c:"#f3a4ce",p:350000,d:14000,dias:40,tot:560000,act:20,max:"Sin límite"},
-  {n:"Diamante azul",ico:"💠",c:"#53b4ff",p:400000,d:16000,dias:50,tot:800000,act:20,max:"Sin límite"},
-  {n:"Diamante negro",ico:"🖤",c:"#555a66",p:500000,d:18000,dias:50,tot:900000,act:30,max:"Sin límite"},
-  {n:"Diamante dorado",ico:"💛",c:"#f7c948",p:600000,d:23000,dias:70,tot:1610000,act:40,max:"Sin límite"}
+{n:"Amatista",ico:"🟣",c:"#a65cf5",p:10000,d:1000,dias:60,tot:60000,act:0,max:"2"},
+{n:"Rubí",ico:"🔴",c:"#e52d52",p:20000,d:1500,dias:60,tot:90000,act:0,max:"2"},
+{n:"Esmeralda",ico:"🟢",c:"#16ba79",p:30000,d:2000,dias:60,tot:120000,act:0,max:"2"},
+{n:"Zafiro",ico:"🔵",c:"#357be8",p:50000,d:3000,dias:70,tot:210000,act:0,max:"2"},
+{n:"Topacio",ico:"🟡",c:"#f59e0b",p:70000,d:3500,dias:75,tot:262500,act:0,max:"2"},
+{n:"Aguamarina",ico:"💎",c:"#38bdf8",p:120000,d:5500,dias:80,tot:440000,act:0,max:"2"},
+{n:"Granate",ico:"♦️",c:"#dc2626",p:150000,d:7000,dias:80,tot:560000,act:0,max:"2"},
+{n:"Ópalo",ico:"⚪",c:"#e2e8f0",p:180000,d:8000,dias:90,tot:720000,act:0,max:"2"},
+{n:"Turmalina",ico:"🌸",c:"#ec4899",p:220000,d:9500,dias:90,tot:855000,act:0,max:"2"},
+{n:"Tanzanita",ico:"🔮",c:"#8b5cf6",p:250000,d:11000,dias:90,tot:990000,act:0,max:"2"},
+{n:"Diamante blanco",ico:"🤍",c:"#f8fafc",p:300000,d:13000,dias:100,tot:1300000,act:0,max:"1"},
+{n:"Diamante rosa",ico:"🩷",c:"#f472b6",p:350000,d:15000,dias:100,tot:1500000,act:0,max:"1"},
+{n:"Diamante azul",ico:"💙",c:"#60a5fa",p:400000,d:17500,dias:100,tot:1750000,act:0,max:"1"},
+{n:"Diamante negro",ico:"🖤",c:"#475569",p:500000,d:21500,dias:100,tot:2150000,act:0,max:"1"},
+{n:"Diamante dorado",ico:"💛",c:"#facc15",p:600000,d:25000,dias:100,tot:2500000,act:0,max:"1"}
 ];
  let joyaSel = "";
 document.getElementById('gridJoyas').innerHTML = CAT.map(j => `

@@ -383,7 +383,9 @@ def panel():
     {% elif sec == 'equipo' %}
       <div class="card">
         <h3 style="color:#fbbf24;margin-top:0;">Tu Enlace de Invitación</h3>
-        <input value="{{link_ref}}" readonly onclick="this.select()">
+        <input id="linkRef" value="{{link_ref}}" readonly onclick="navigator.clipboard.writeText(this.value);this.select();alert('¡Enlace copiado!');" style="cursor:pointer;">
+    <button class="btn btn-gold" style="margin-top:8px;" onclick="let i=document.getElementById('linkRef');i.select();navigator.clipboard.writeText(i.value);this.innerText='¡Copiado!';setTimeout(()=>this.innerText='Copiar Enlace',2000);">Copiar Enlace</button>
+        
         <p>Inversión propia total: <strong>${{"{:,.0f}".format(inv_propia)}}</strong></p>
         <p>Inversión total de tu equipo: <strong>${{"{:,.0f}".format(vol_eq)}}</strong></p>
         <p>Invitados activos: <strong>{{activos}}</strong></p>

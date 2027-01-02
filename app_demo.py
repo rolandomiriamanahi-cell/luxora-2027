@@ -505,6 +505,7 @@ def recargar():
     </form>
     <p style="text-align:center;margin-top:16px;"><a href="{{ url_for('panel') }}" style="color:#ffffff;font-size:18px;font-weight:bold;text-decoration:none;border:2px solid #fbbf24;padding:10px 24px;border-radius:8px;display:inline-block;">Volver</a></p>
 </div>
+""", cfg=cfg)
 
 @app.route("/retirar", methods=["GET", "POST"])
 @login_req

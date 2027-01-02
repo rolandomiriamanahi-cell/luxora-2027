@@ -294,7 +294,7 @@ def panel():
     compras_este = db.execute("SELECT COUNT(*) FROM inversiones WHERE usuario_id=? AND plan_id=?", (u["id"], niv_sel)).fetchone()[0]
     tiene_anterior = True if niv_sel == 1 else (db.execute("SELECT COUNT(*) FROM inversiones WHERE usuario_id=? AND plan_id=?", (u["id"], niv_sel - 1)).fetchone()[0] > 0)
 
-    es_dia_promo = ahora_ar().weekday() in [1, 3]
+    es_dia_promo = 18 <= ahora_ar().hour < 20
     promos_info = []
     for p in PROMOS_ESPECIALES:
         vendidos = db.execute("SELECT COUNT(*) FROM inversiones WHERE plan_id=?", (p["id"],)).fetchone()[0]

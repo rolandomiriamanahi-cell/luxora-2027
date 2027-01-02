@@ -495,16 +495,16 @@ def recargar():
     return render_template_string(BASE_STYLE + """
     <div class="card">
       <h3 style="color:#fbbf24;">Recargar Saldo</h3>
-      <p>Alias: <strong>{{cfg['alias']}}</strong></p>
-      <p>CVU/CBU: <strong>{{cfg['cbu']}}</strong></p>
-      <p>Titular: <strong>{{cfg['titular']}}</strong></p>
-      <form method="post" enctype="multipart/form-data">
+    <p>Alias: <strong id="al">{{cfg['alias']}}</strong> <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('al').innerText);alert('Alias copiado')" style="background:#fbbf24;color:#000;border:none;padding:4px 10px;border-radius:6px;font-weight:bold;margin-left:6px;">Copiar</button></p>
+    <p>CVU/CBU: <strong id="cb">{{cfg['cbu']}}</strong> <button type="button" onclick="navigator.clipboard.writeText(document.getElementById('cb').innerText);alert('CVU copiado')" style="background:#fbbf24;color:#000;border:none;padding:4px 10px;border-radius:6px;font-weight:bold;margin-left:6px;">Copiar</button></p>
+    <p>Titular: <strong>{{cfg['titular']}}</strong></p>
+    <form method="post" enctype="multipart/form-data">
         <label>Monto a recargar (mínimo $3.000)</label><input type="number" name="monto" min="3000" required>
         <label>Comprobante de transferencia</label><input type="file" name="comprobante" accept="image/*" required>
         <button class="btn">Enviar Comprobante</button>
-      </form>
-      <p style="text-align:center;margin-top:16px;"><a href="{{ url_for('panel') }}" style="color:#ffffff;font-size:18px;font-weight:bold;text-decoration:none;border:2px solid #fbbf24;padding:10px 24px;border-radius:8px;display:inline-block;">Volver</a></p>    </div>
-    """, cfg=cfg)
+    </form>
+    <p style="text-align:center;margin-top:16px;"><a href="{{ url_for('panel') }}" style="color:#ffffff;font-size:18px;font-weight:bold;text-decoration:none;border:2px solid #fbbf24;padding:10px 24px;border-radius:8px;display:inline-block;">Volver</a></p>
+</div>
 
 @app.route("/retirar", methods=["GET", "POST"])
 @login_req

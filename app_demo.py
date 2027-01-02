@@ -271,6 +271,9 @@ def panel():
     niv_sel = int(request.args.get("niv", 1))
     db = get_db()
     u = db.execute("SELECT * FROM usuarios WHERE id=?", (session["user_id"],)).fetchone()
+    if not u:
+        session.clear()
+        return redirect("/login")
     activos = contar_activos(db, u["id"])
     vol_eq = volumen_equipo(db, u["id"])
     inv_propia = db.execute("SELECT COALESCE(SUM(monto), 0) FROM inversiones WHERE usuario_id=?", (u["id"],)).fetchone()[0]

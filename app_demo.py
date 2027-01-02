@@ -361,24 +361,25 @@ def panel():
         {% endif %}
       </div>
       {% elif sec == 'promos' %}
-      <div class="card">
-        <h3 style="color:#fbbf24;margin-top:0;">Promociones Especiales (Martes y Jueves)</h3>
-        {% if not es_dia_promo %}
-          <div class="alert">Disponible únicamente los días Martes y Jueves.</div>
-        {% endif %}
+<div class="card">
+    <h3 style="color:#fbbf24;margin-top:0;">Promociones Especiales</h3>
+    {% if not es_dia_promo %}
+        <div class="alert">Disponible únicamente de 18:00 a 20:00 hs.</div>
+    {% else %}
         {% for p in promos_info %}
-          <div style="border-top:1px solid #3a506b;padding-top:10px;margin-top:10px;">
-            <strong>{{p['nombre']}}</strong> - <span class="badge">Cupos: {{p['restantes']}}/{{p['cupo']}}</span>
-            <p>Precio: <strong>${{"{:,.0f}".format(p['precio'])}}</strong> | Reintegro inmediato: <strong>${{"{:,.0f}".format(p['reintegro'])}}</strong> + <strong>${{"{:,.0f}".format(p['semanal'])}}/sem</strong> ({{p['semanas']}} sem)</p>
-            <p style="font-size:13px;color:#cbd5e1;">Pide Nivel {{p['nivel_req']}} + ${{p['equipo_req']}} inversión de equipo (Tu equipo: ${{vol_eq}})</p>
-            {% if es_dia_promo and p['restantes'] > 0 and nivel_actual >= p['nivel_req'] and vol_eq >= p['equipo_req'] %}
-              <form method="post" action="/comprar_promo/{{p['id']}}"><button class="btn btn-gold">Adquirir Promo</button></form>
+        <div style="border-top:1px solid #3a506b;padding:12px 0;">
+            <strong>{{p['nombre']}}</strong> {% if p['cupo'] < 100 %}<span class="badge">Cupos: {{p['restantes']}}/{{p['cupo']}}</span>{% endif %}
+            <p>Inversión: <strong>${{"{:,.0f}".format(p['precio'])}}</strong></p>
+            <p>Total a recibir en 5 días: <strong style="color:#10b981;">${{"{:,.0f}".format(p['pago_diario'] * p['dias'])}}</strong></p>
+            {% if p['restantes'] > 0 and (u['saldo_retirable'] + u['saldo_reinversion']) >= p['precio'] %}
+                <form method="post" action="/comprar_promo/{{p['id']}}"><button class="btn btn-gold">Comprar Promo</button></form>
             {% else %}
-              <button class="btn btn-gray" disabled>No disponible</button>
+                <button class="btn btn-gray" disabled>{% if p['restantes'] <= 0 %}Cupos agotados{% else %}Saldo insuficiente{% endif %}</button>
             {% endif %}
-          </div>
+        </div>
         {% endfor %}
-      </div>
+    {% endif %}
+</div>
 
     {% elif sec == 'equipo' %}
       <div class="card">

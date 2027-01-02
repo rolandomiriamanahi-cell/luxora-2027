@@ -154,10 +154,11 @@ def procesar_automaticos(user_id):
     if ahora_ar().weekday() == 4 and tiene_activa and u["ultimo_salario"] != hoy:
         activos = contar_activos(db, user_id)
         salario = 0
-        if activos >= 25: salario = 15000
-        elif activos >= 15: salario = 9000
-        elif activos >= 10: salario = 5500
-        elif activos >= 5: salario = 2500
+        if activos >= 15: salario = 7500
+        elif activos >= 12: salario = 6000
+        elif activos >= 9: salario = 4500
+        elif activos >= 6: salario = 3000
+        elif activos >= 3: salario = 1500
         if salario > 0:
             db.execute("UPDATE usuarios SET saldo_retirable = saldo_retirable + ?, ultimo_salario=? WHERE id=?", (salario, hoy, user_id))
             db.execute("INSERT INTO movimientos (usuario_id, detalle, monto, fecha) VALUES (?, ?, ?, ?)",

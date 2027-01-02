@@ -548,6 +548,7 @@ def retirar():
         <form method="post">
            <label>Monto a retirar</label><input type="number" name="monto" max="{{ max_retirable }}" required>          <button class="btn">Solicitar Retiro</button>
 </form>
+    {% endif %}
 </div>
 """)
 @app.route("/admin", methods=["GET", "POST"])

@@ -461,19 +461,17 @@ def comprar_promo(promo_id):
     p = next((x for x in PROMOS_ESPECIALES if x["id"] == promo_id), None)
     db = get_db()
     u = db.execute("SELECT * FROM usuarios WHERE id=?", (session["user_id"],)).fetchone()
-    vendidos = db.execute("SELECT COUNT(*) FROM inversiones WHERE plan_id=?", (promo_id,)).fetchone()[0]
+    vendidos = db.execute("SELECT COUNT(*) FROM inversiones WHERE plan_id=?", (promo_id,)).fetchone()[0] if p else 0
     total_disp = u["saldo_retirable"] + u["saldo_reinversion"]
-    if not p or ahora_ar().weekday() not in [1, 3] or vendidos >= p["cupo"] or total_disp < p["precio"]:
+    if not p or not (18 <= ahora_ar().hour < 20) or vendidos >= p["cupo"] or total_disp < p["precio"]:
         flash("No se pudo comprar la promoción.")
     else:
         usar_reinv = min(u["saldo_reinversion"], p["precio"])
         usar_ret = p["precio"] - usar_reinv
-        db.execute("UPDATE usuarios SET saldo_reinversion = saldo_reinversion - ? + 1000, saldo_retirable = saldo_retirable - ? + ? WHERE id=?",
-                   (usar_reinv, usar_ret, p["reintegro"], u["id"]))
-        db.execute("INSERT INTO inversiones (usuario_id, plan_id, nombre, monto, diario, dias_totales, ultimo_pago) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                   (u["id"], p["id"], p["nombre"], p["precio"], round(p["semanal"]/7, 2), p["semanas"]*7, ""))
+        db.execute("UPDATE usuarios SET saldo_reinversion=saldo_reinversion-?, saldo_retirable=saldo_retirable-? WHERE id=?", (usar_reinv, usar_ret, u["id"]))
+        db.execute("INSERT INTO inversiones (usuario_id, plan_id, nombre, monto, pago_diario, dias_totales, dias_pagados, ultimo_pago, activa) VALUES (?,?,?,?,?,?,0,?,1)", (u["id"], p["id"], p["nombre"], p["precio"], p["pago_diario"], p["dias"], ahora_ar().strftime("%Y-%m-%d")))
         db.commit()
-        flash(f"¡Promo adquirida! Recibiste ${p['reintegro']} de reintegro inmediato.")
+        flash("¡Promo adquirida con éxito!")
     db.close()
     return redirect(url_for("panel", sec="promos"))
 @app.route("/recargar", methods=["GET", "POST"])

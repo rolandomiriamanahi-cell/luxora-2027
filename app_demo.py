@@ -550,7 +550,7 @@ def retirar():
 </form>
     {% endif %}
 </div>
-""")
+""", u=u, en_horario=en_horario, max_retirable=max_retirable)
 @app.route("/admin", methods=["GET", "POST"])
 @login_req
 def admin():

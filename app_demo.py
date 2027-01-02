@@ -364,21 +364,20 @@ def panel():
 <div class="card">
     <h3 style="color:#fbbf24;margin-top:0;">Promociones Especiales</h3>
     {% if not es_dia_promo %}
-        <div class="alert">Disponible únicamente de 18:00 a 20:00 hs.</div>
-    {% else %}
-        {% for p in promos_info %}
-        <div style="border-top:1px solid #3a506b;padding:12px 0;">
-            <strong>{{p['nombre']}}</strong> {% if p['cupo'] < 100 %}<span class="badge">Cupos: {{p['restantes']}}/{{p['cupo']}}</span>{% endif %}
-            <p>Inversión: <strong>${{"{:,.0f}".format(p['precio'])}}</strong></p>
-            <p>Total a recibir en 5 días: <strong style="color:#10b981;">${{"{:,.0f}".format(p['pago_diario'] * p['dias'])}}</strong></p>
-            {% if p['restantes'] > 0 and (u['saldo_retirable'] + u['saldo_reinversion']) >= p['precio'] %}
-                <form method="post" action="/comprar_promo/{{p['id']}}"><button class="btn btn-gold">Comprar Promo</button></form>
-            {% else %}
-                <button class="btn btn-gray" disabled>{% if p['restantes'] <= 0 %}Cupos agotados{% else %}Saldo insuficiente{% endif %}</button>
-            {% endif %}
-        </div>
-        {% endfor %}
+        <div class="alert">Disponible para comprar únicamente de 18:00 a 20:00 hs.</div>
     {% endif %}
+    {% for p in promos_info %}
+    <div style="border-top:1px solid #3a506b;padding:12px 0;">
+        <strong>{{p['nombre']}}</strong> {% if p['cupo'] < 100 %}<span class="badge">Cupos: {{p['restantes']}}/{{p['cupo']}}</span>{% endif %}
+        <p>Inversión: <strong>${{"{:,.0f}".format(p['precio'])}}</strong></p>
+        <p>Total a recibir en 5 días: <strong style="color:#10b981;">${{"{:,.0f}".format(p['pago_diario'] * p['dias'])}}</strong></p>
+        {% if es_dia_promo and p['restantes'] > 0 and (u['saldo_retirable'] + u['saldo_reinversion']) >= p['precio'] %}
+            <form method="post" action="/comprar_promo/{{p['id']}}"><button class="btn btn-gold">Comprar Promo</button></form>
+        {% else %}
+            <button class="btn btn-gray" disabled>{% if not es_dia_promo %}Abre a las 18:00 hs{% elif p['restantes'] <= 0 %}Cupos agotados{% else %}Saldo insuficiente{% endif %}</button>
+        {% endif %}
+    </div>
+    {% endfor %}
 </div>
 
     {% elif sec == 'equipo' %}

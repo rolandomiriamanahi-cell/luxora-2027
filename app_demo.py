@@ -503,8 +503,7 @@ def recargar():
         <label>Comprobante de transferencia</label><input type="file" name="comprobante" accept="image/*" required>
         <button class="btn">Enviar Comprobante</button>
       </form>
-      <p style="text-align:center;margin-top:12px;"><a href="/panel" style="color:#94a3b8;">Volver</a></p>
-    </div>
+      <p style="text-align:center;margin-top:16px;"><a href="{{ url_for('panel') }}" style="color:#ffffff;font-size:18px;font-weight:bold;text-decoration:none;border:2px solid #fbbf24;padding:10px 24px;border-radius:8px;display:inline-block;">Volver</a></p>    </div>
     """, cfg=cfg)
 
 @app.route("/retirar", methods=["GET", "POST"])

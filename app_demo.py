@@ -40,8 +40,11 @@ NIVELES = [
 ]
 
 PROMOS_ESPECIALES = [
-    {"id": 101, "nombre": "Promo Cupo Bronce", "precio": 10000, "nivel_req": 1, "equipo_req": 30000, "cupo": 10, "reintegro": 5000, "semanal": 2000, "semanas": 4},
-    {"id": 102, "nombre": "Promo Cupo Oro", "precio": 20000, "nivel_req": 3, "equipo_req": 80000, "cupo": 10, "reintegro": 10000, "semanal": 4000, "semanas": 4},
+    {"id": 101, "nombre": "Promo Inicial", "precio": 10000, "pago_diario": 3000, "dias": 5, "cupo": 10},
+    {"id": 102, "nombre": "Promo Bronce", "precio": 15000, "pago_diario": 4500, "dias": 5, "cupo": 10},
+    {"id": 103, "nombre": "Promo Plata", "precio": 30000, "pago_diario": 9000, "dias": 5, "cupo": 999999},
+    {"id": 104, "nombre": "Promo Oro", "precio": 50000, "pago_diario": 15000, "dias": 5, "cupo": 999999},
+    {"id": 105, "nombre": "Promo Diamante", "precio": 100000, "pago_diario": 30000, "dias": 5, "cupo": 999999},
 ]
 def init_db():
     db = get_db()
